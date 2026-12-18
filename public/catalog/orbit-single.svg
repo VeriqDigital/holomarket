@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="560" viewBox="0 0 480 560"><ellipse cx="244" cy="515" rx="137" ry="13" fill="#162b21" opacity=".1"/><rect x="103" y="83" width="274" height="366" rx="12" fill="#c0d0c1" stroke="#52655a"/>
+    <rect x="110" y="90" width="260" height="352" rx="8" fill="#f1eedf" stroke="#162b21" stroke-width="2"/>
+    <text x="128" y="119" font-family="Arial, sans-serif" font-size="16" fill="#162b21" font-weight="700" letter-spacing="1">SINGLE CARD</text>
+    <rect x="126" y="135" width="228" height="205" fill="#bfd4bf"/>
+    <path d="M144 153h18m-18 0v18m192 -18h-18m18 0v18M144 322h18m-18 0v-18m192 18h-18m18 0v-18" fill="none" stroke="#162b21" opacity=".45"/>
+    <text x="240" y="234.5" font-family="Arial, sans-serif" font-size="20" fill="#162b21" text-anchor="middle" font-weight="700" letter-spacing="2">PHOTO</text>
+    <text x="240" y="258.5" font-family="Arial, sans-serif" font-size="20" fill="#162b21" text-anchor="middle" font-weight="700" letter-spacing="2">PENDING</text>
+    <path d="M128 364h224m-224 16h180" stroke="#162b21" opacity=".5"/>
+    <text x="128" y="415" font-family="Arial, sans-serif" font-size="9" fill="#162b21" letter-spacing=".8">ILLUSTRATED PLACEHOLDER</text></svg>
