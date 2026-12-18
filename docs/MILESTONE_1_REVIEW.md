@@ -1,6 +1,6 @@
 # Milestone 1 — review handoff
 
-Status: implemented for internal design review; no release or client design approval implied.
+Status: historical record of the first implementation. The focused refinement is recorded in [DESIGN_REFINEMENT_REVIEW.md](DESIGN_REFINEMENT_REVIEW.md); readable AGENTS restoration and redundant-file cleanup are documented in [STARTER_PACK_AUDIT.md](STARTER_PACK_AUDIT.md). Those records supersede the asset/path state described below. No release or client design approval implied.
 
 The original logo sits on a charcoal masthead. Lilita One supplies provisional rounded headlines; Barlow Semi Condensed keeps catalog details compact. Mint accents, offset headline shadows, editorial rules, asymmetric cover art and a green event poster interpret the flyer/magazine direction without using either reference as public art. Six original geometric sample illustrations replace unapproved product photography.
 

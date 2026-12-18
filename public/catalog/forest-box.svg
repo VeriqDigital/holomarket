@@ -1,1 +1,49 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="480" height="560" viewBox="0 0 480 560"><ellipse cx="244" cy="507" rx="137" ry="14" fill="#121815" opacity=".1"/><path d="M95 84 143 55h264l-40 29Z" fill="#a8cdb2" stroke="#163e30" stroke-width="2"/><path d="m367 84 40-29v363l-40 31Z" fill="#174a36" stroke="#163e30" stroke-width="2"/><path d="m384 100 10-8v306l-10 8Z" fill="#73a589"/><rect x="95" y="84" width="272" height="365" rx="2" fill="#23654f" stroke="#163e30" stroke-width="2"/><rect x="107" y="96" width="248" height="341" rx="0" fill="none" stroke="#9ed5b0" stroke-width="1" opacity=".65"/><g fill="#9ed5b0" font-family="Arial,sans-serif"><text x="121" y="123" font-size="9" letter-spacing="2.4">COLLECTIBLE STUDIES</text><text x="121" y="149" font-size="22" font-weight="700" letter-spacing=".5">FOREST STUDY</text></g><g transform="translate(240 275) scale(.8) translate(-240 -245)"><circle cx="272" cy="187" r="41" fill="#9ed5b0"/><path d="M118 345V232m-24 55 24-30 24 30m-46 28 22-26 22 26" fill="none" stroke="#9ed5b0" stroke-width="2.5"/><path d="M162 345V232m-24 55 24-30 24 30m-46 28 22-26 22 26" fill="none" stroke="#9ed5b0" stroke-width="2.5"/><path d="M206 345V232m-24 55 24-30 24 30m-46 28 22-26 22 26" fill="none" stroke="#9ed5b0" stroke-width="2.5"/><path d="M250 345V232m-24 55 24-30 24 30m-46 28 22-26 22 26" fill="none" stroke="#9ed5b0" stroke-width="2.5"/><path d="M294 345V232m-24 55 24-30 24 30m-46 28 22-26 22 26" fill="none" stroke="#9ed5b0" stroke-width="2.5"/><path d="M103 355h265" stroke="#9ed5b0"/></g><path d="M121 379h220" stroke="#9ed5b0" opacity=".6"/><text x="121" y="403" fill="#9ed5b0" font-family="Arial,sans-serif" font-size="10" letter-spacing="2">ORIGINAL SAMPLE ART</text><text x="121" y="421" fill="#9ed5b0" font-family="Arial,sans-serif" font-size="8" letter-spacing="1.1">DESIGN PREVIEW · NOT A REAL PRODUCT</text></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="560" viewBox="0 0 480 560"><ellipse cx="244" cy="515" rx="137" ry="13" fill="#162b21" opacity=".1"/><path d="m83 224 55-36h275l-46 36Z" fill="#afceb5" stroke="#162b21" stroke-width="2"/>
+    <path d="m367 224 46-36v258l-46 29Z" fill="#155c41" stroke="#162b21" stroke-width="2"/>
+    <path d="M115 197V78h255v119" fill="#217553" stroke="#162b21" stroke-width="2"/>
+    <text x="137" y="108" font-family="Arial, sans-serif" font-size="16" fill="#fafaf8" font-weight="700">SEALED BOOSTER BOX</text>
+    <text x="137" y="130" font-family="Arial, sans-serif" font-size="9" fill="#fafaf8" letter-spacing="1">ILLUSTRATED PLACEHOLDER</text>
+    <g transform="translate(115 147) scale(0.42)">
+    <path d="M0 0h200v400H0Z" fill="#217553" stroke="#162b21" stroke-width="3"/>
+    <path d="M0 0h200v24H0Zm0 376h200v24H0Z" fill="#162b21"/>
+    <path d="M6 3v18m0 358v18" stroke="#9ecbb0"/><path d="M17 3v18m0 358v18" stroke="#9ecbb0"/><path d="M28 3v18m0 358v18" stroke="#9ecbb0"/><path d="M39 3v18m0 358v18" stroke="#9ecbb0"/><path d="M50 3v18m0 358v18" stroke="#9ecbb0"/><path d="M61 3v18m0 358v18" stroke="#9ecbb0"/><path d="M72 3v18m0 358v18" stroke="#9ecbb0"/><path d="M83 3v18m0 358v18" stroke="#9ecbb0"/><path d="M94 3v18m0 358v18" stroke="#9ecbb0"/><path d="M105 3v18m0 358v18" stroke="#9ecbb0"/><path d="M116 3v18m0 358v18" stroke="#9ecbb0"/><path d="M127 3v18m0 358v18" stroke="#9ecbb0"/><path d="M138 3v18m0 358v18" stroke="#9ecbb0"/><path d="M149 3v18m0 358v18" stroke="#9ecbb0"/><path d="M160 3v18m0 358v18" stroke="#9ecbb0"/><path d="M171 3v18m0 358v18" stroke="#9ecbb0"/><path d="M182 3v18m0 358v18" stroke="#9ecbb0"/><path d="M193 3v18m0 358v18" stroke="#9ecbb0"/>
+    <text x="18" y="54" font-family="Arial, sans-serif" font-size="12" fill="#fafaf8" letter-spacing="3">SEALED</text>
+    <text x="18" y="91" font-family="Arial, sans-serif" font-size="27" fill="#fafaf8" font-weight="900">BOOSTER</text>
+    <text x="18" y="121" font-family="Arial, sans-serif" font-size="27" fill="#fafaf8" font-weight="900">PACK</text>
+    <rect x="16" y="147" width="168" height="155" fill="#dce8dc"/>
+    <path d="M34 165h18m-18 0v18m132 -18h-18m18 0v18M34 284h18m-18 0v-18m132 18h-18m18 0v-18" fill="none" stroke="#162b21" opacity=".45"/>
+    <text x="100" y="221.5" font-family="Arial, sans-serif" font-size="20" fill="#162b21" text-anchor="middle" font-weight="700" letter-spacing="2">PHOTO</text>
+    <text x="100" y="245.5" font-family="Arial, sans-serif" font-size="20" fill="#162b21" text-anchor="middle" font-weight="700" letter-spacing="2">PENDING</text>
+    <text x="18" y="342" font-family="Arial, sans-serif" font-size="13" fill="#fafaf8" font-weight="700" letter-spacing="2">SAMPLE ONLY</text>
+    <text x="18" y="360" font-family="Arial, sans-serif" font-size="9" fill="#fafaf8" >NOT A REAL PRODUCT</text></g><g transform="translate(181 151) scale(0.42)">
+    <path d="M0 0h200v400H0Z" fill="#217553" stroke="#162b21" stroke-width="3"/>
+    <path d="M0 0h200v24H0Zm0 376h200v24H0Z" fill="#162b21"/>
+    <path d="M6 3v18m0 358v18" stroke="#9ecbb0"/><path d="M17 3v18m0 358v18" stroke="#9ecbb0"/><path d="M28 3v18m0 358v18" stroke="#9ecbb0"/><path d="M39 3v18m0 358v18" stroke="#9ecbb0"/><path d="M50 3v18m0 358v18" stroke="#9ecbb0"/><path d="M61 3v18m0 358v18" stroke="#9ecbb0"/><path d="M72 3v18m0 358v18" stroke="#9ecbb0"/><path d="M83 3v18m0 358v18" stroke="#9ecbb0"/><path d="M94 3v18m0 358v18" stroke="#9ecbb0"/><path d="M105 3v18m0 358v18" stroke="#9ecbb0"/><path d="M116 3v18m0 358v18" stroke="#9ecbb0"/><path d="M127 3v18m0 358v18" stroke="#9ecbb0"/><path d="M138 3v18m0 358v18" stroke="#9ecbb0"/><path d="M149 3v18m0 358v18" stroke="#9ecbb0"/><path d="M160 3v18m0 358v18" stroke="#9ecbb0"/><path d="M171 3v18m0 358v18" stroke="#9ecbb0"/><path d="M182 3v18m0 358v18" stroke="#9ecbb0"/><path d="M193 3v18m0 358v18" stroke="#9ecbb0"/>
+    <text x="18" y="54" font-family="Arial, sans-serif" font-size="12" fill="#fafaf8" letter-spacing="3">SEALED</text>
+    <text x="18" y="91" font-family="Arial, sans-serif" font-size="27" fill="#fafaf8" font-weight="900">BOOSTER</text>
+    <text x="18" y="121" font-family="Arial, sans-serif" font-size="27" fill="#fafaf8" font-weight="900">PACK</text>
+    <rect x="16" y="147" width="168" height="155" fill="#dce8dc"/>
+    <path d="M34 165h18m-18 0v18m132 -18h-18m18 0v18M34 284h18m-18 0v-18m132 18h-18m18 0v-18" fill="none" stroke="#162b21" opacity=".45"/>
+    <text x="100" y="221.5" font-family="Arial, sans-serif" font-size="20" fill="#162b21" text-anchor="middle" font-weight="700" letter-spacing="2">PHOTO</text>
+    <text x="100" y="245.5" font-family="Arial, sans-serif" font-size="20" fill="#162b21" text-anchor="middle" font-weight="700" letter-spacing="2">PENDING</text>
+    <text x="18" y="342" font-family="Arial, sans-serif" font-size="13" fill="#fafaf8" font-weight="700" letter-spacing="2">SAMPLE ONLY</text>
+    <text x="18" y="360" font-family="Arial, sans-serif" font-size="9" fill="#fafaf8" >NOT A REAL PRODUCT</text></g><g transform="translate(247 147) scale(0.42)">
+    <path d="M0 0h200v400H0Z" fill="#217553" stroke="#162b21" stroke-width="3"/>
+    <path d="M0 0h200v24H0Zm0 376h200v24H0Z" fill="#162b21"/>
+    <path d="M6 3v18m0 358v18" stroke="#9ecbb0"/><path d="M17 3v18m0 358v18" stroke="#9ecbb0"/><path d="M28 3v18m0 358v18" stroke="#9ecbb0"/><path d="M39 3v18m0 358v18" stroke="#9ecbb0"/><path d="M50 3v18m0 358v18" stroke="#9ecbb0"/><path d="M61 3v18m0 358v18" stroke="#9ecbb0"/><path d="M72 3v18m0 358v18" stroke="#9ecbb0"/><path d="M83 3v18m0 358v18" stroke="#9ecbb0"/><path d="M94 3v18m0 358v18" stroke="#9ecbb0"/><path d="M105 3v18m0 358v18" stroke="#9ecbb0"/><path d="M116 3v18m0 358v18" stroke="#9ecbb0"/><path d="M127 3v18m0 358v18" stroke="#9ecbb0"/><path d="M138 3v18m0 358v18" stroke="#9ecbb0"/><path d="M149 3v18m0 358v18" stroke="#9ecbb0"/><path d="M160 3v18m0 358v18" stroke="#9ecbb0"/><path d="M171 3v18m0 358v18" stroke="#9ecbb0"/><path d="M182 3v18m0 358v18" stroke="#9ecbb0"/><path d="M193 3v18m0 358v18" stroke="#9ecbb0"/>
+    <text x="18" y="54" font-family="Arial, sans-serif" font-size="12" fill="#fafaf8" letter-spacing="3">SEALED</text>
+    <text x="18" y="91" font-family="Arial, sans-serif" font-size="27" fill="#fafaf8" font-weight="900">BOOSTER</text>
+    <text x="18" y="121" font-family="Arial, sans-serif" font-size="27" fill="#fafaf8" font-weight="900">PACK</text>
+    <rect x="16" y="147" width="168" height="155" fill="#dce8dc"/>
+    <path d="M34 165h18m-18 0v18m132 -18h-18m18 0v18M34 284h18m-18 0v-18m132 18h-18m18 0v-18" fill="none" stroke="#162b21" opacity=".45"/>
+    <text x="100" y="221.5" font-family="Arial, sans-serif" font-size="20" fill="#162b21" text-anchor="middle" font-weight="700" letter-spacing="2">PHOTO</text>
+    <text x="100" y="245.5" font-family="Arial, sans-serif" font-size="20" fill="#162b21" text-anchor="middle" font-weight="700" letter-spacing="2">PENDING</text>
+    <text x="18" y="342" font-family="Arial, sans-serif" font-size="13" fill="#fafaf8" font-weight="700" letter-spacing="2">SAMPLE ONLY</text>
+    <text x="18" y="360" font-family="Arial, sans-serif" font-size="9" fill="#fafaf8" >NOT A REAL PRODUCT</text></g>
+    <path d="M83 224h284v251H83Z" fill="#268462" stroke="#162b21" stroke-width="3"/>
+    <text x="104" y="258" font-family="Arial, sans-serif" font-size="13" fill="#fafaf8" letter-spacing="3">SEALED</text>
+    <text x="104" y="295" font-family="Arial, sans-serif" font-size="32" fill="#fafaf8" font-weight="900">BOOSTER</text>
+    <text x="104" y="331" font-family="Arial, sans-serif" font-size="32" fill="#fafaf8" font-weight="900">BOX</text>
+    <path d="m83 354 284-27v79L83 433Z" fill="#fafaf8"/>
+    <g transform="rotate(-5 225 380)"><text x="225" y="379" font-family="Arial, sans-serif" font-size="21" fill="#162b21" text-anchor="middle" font-weight="700">PHOTO PENDING</text></g>
+    <text x="104" y="454" font-family="Arial, sans-serif" font-size="9" fill="#fafaf8" >SAMPLE ONLY · NOT A REAL PRODUCT</text></svg>

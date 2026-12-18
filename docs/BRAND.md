@@ -2,7 +2,7 @@
 
 The visual and verbal source of truth; exact font and palette are provisional until approved.
 
-Milestone 1 implementation: original logo now supplied at `public/brand/HoloMarketLogo (1).webp`, with byte-identical canonical copy `public/brand/HoloMarketLogo.webp`. Provisional fonts are self-hosted Fontsource Lilita One and Barlow Semi Condensed (SIL OFL). Palette above is implemented with mint/ink primary hero CTA for contrast; no exact-font or final palette approval implied. Original geometric sample artwork is public; all supplied design references remain under private docs/references. See DECISIONS and MILESTONE_1_REVIEW for validation and review questions.
+Current design refinement: the canonical official image is `public/brand/HoloMarketLogo.webp`, verified byte-for-byte against the original starter ZIP. The redundant `(1)` copy was removed after verification. Self-hosted Fontsource Lilita One and Barlow Semi Condensed (SIL OFL) remain provisional. Uppercase rounded cover headlines, white outlines/dark offset shadows, bold editorial rules and restrained print dots more closely interpret the flyer/magazine. Green/mint/charcoal/paper colors and the existing section hierarchy are retained. Generic booster boxes, foil packs, sleeved singles and slabs are explicitly labeled illustrated placeholders with “Photo pending”; approved Pokémon product photography is still required. No reference crops, competitor assets or unlicensed franchise artwork are public. See DESIGN_REFINEMENT_REVIEW and DECISIONS for the current review; the original milestone record is historical.
 
 ## 1. Brand Snapshot
 

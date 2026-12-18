@@ -4,13 +4,27 @@ Keep current approved state in PROJECT, BRAND, CONTENT and SEO. Add newer entrie
 
 ## Current Priority
 
-Initialize a new Next.js application and build its design system plus polished homepage with typed mock merchandise. Design is the current priority, not Shopify.
+Review and refine the existing homepage design. Preserve its Next.js architecture, component boundaries, local mock catalog and working interactions. This is a focused refinement/hygiene pass, not a new feature milestone. Design remains the current priority.
 Waiting on: exact flyer font/license, actual products/photos, opening year/deadline confirmation, client design approval.
 Do not work on yet: live Shopify/IMS, authentication, checkout, payment, data collection, seller offer automation, QR implementation, deployment.
 
 Milestone 1 is now implemented for review. See MILESTONE_1_REVIEW.md. Further routes/integrations remain paused until storefront feedback.
 
 ## Decision Log
+
+### 2026-12-18 — Focused homepage refinement and verified starter cleanup
+**Source:** User requested a review of PR #1, supplied the original starter ZIP and authorized design refinement plus repository hygiene.
+**Status:** Implemented for review; client visual approval and product photographs pending.
+
+Design: keep the original logo, two licensed provisional fonts and established palette/hierarchy. Use uppercase flyer-style cover type, stronger editorial rules, explicit Pokémon/binder language and recognizable generic booster box/pack/card/slab placeholders. Replace fictional “study” product names with plain sample merchandise labels. No approved real product photographs exist in the ZIP or repository; originals say “Photo pending,” and no Pokémon character/card artwork or competitor photography was introduced. All prices/conditions/grades/availability remain fictional. Existing IDs/handles, model, filters, navigation, mobile dialog, seller disclosure and event/location behavior are preserved. Seller/visit/footer sections were not redesigned.
+
+Hygiene: restore the **complete 16,012-byte AGENTS.md** directly from the original ZIP. Verify all six starter documents, all three reference assets and the official logo before removing nine redundant/misnamed files. Preserve the intentional implementation additions in canonical docs. STARTER_PACK_AUDIT.md records exact-byte checks and the reviewed document differences. This supersedes the earlier decision to retain corrupt/misnamed root files; their canonical content is preserved.
+
+Cause verified: Next.js 16.5.3 automatically appends managed agent-rule and upgrade-reminder blocks during development startup. Disable only those file writers with `agentRules: false` and `experimental.agentUpgrade: false` to keep the restored client instructions exact. The earlier “external edit” explanation was incomplete. Installed framework/dependency versions remain unchanged.
+
+Validation: lint, strict TypeScript, three catalog unit tests, production build and all seven Chrome browser QA checks passed during this pass. Actual full desktop/mobile screenshots reviewed; 320–1440px layout and A/AA automated checks retained. DESIGN_REFINEMENT_REVIEW.md records results and limitations. No new dependencies, pages, integrations, backend, deployment, merge or client messaging.
+
+Follow-up: approve headline treatment and collector direction with real Pokémon product photos; confirm exact licensed flyer font, taxonomy, opening year and deadline. Remaining mock routes and integrations stay deferred.
 
 ### 2026-12-18 — Homepage implementation milestone
 **Source:** User authorized the initial implementation task and requested a stop after milestone 1.  

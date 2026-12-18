@@ -126,7 +126,7 @@ Integration (non-blocking now): Shopify store access, IMS name and sync behavior
 |---|---|
 | Contract and initial payment | Complete (user confirmed) |
 | Starter docs and references | Prepared |
-| Foundation/design system/homepage with mock data | Implemented; milestone 1 ready for review |
+| Foundation/design system/homepage with mock data | Implemented; focused design refinement ready for review |
 | Internal responsive QA and client design review | Automated QA complete; client review pending |
 | Remaining mock shopping pages and approval | Pending |
 | Shopify integration and real catalog | Deferred |

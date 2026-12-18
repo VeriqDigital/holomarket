@@ -1,6 +1,6 @@
 # Holo Market — homepage design preview
 
-First implementation milestone only: a responsive collector-magazine homepage with the official client logo, original geometric sample art, local category filters, seller information and the flyer’s opening event/location. Online sales and seller submissions are not live. No credentials required.
+Homepage design preview, refined after PR #1: official Holo Market branding, flyer-inspired uppercase headlines, Pokémon-focused copy, and clearly labeled booster-box/pack/card/slab placeholders. Local filters, seller information and opening/location sections remain intact. Online sales and seller submissions are not live. No credentials required.
 
 ## Run locally
 
@@ -40,32 +40,24 @@ Browser QA uses installed Google Chrome (`channel: "chrome"`), headless. Install
 
 Server components render the layout/hero/seller/location/footer. Only the mobile menu and catalog interaction are client islands. Native modal dialog plus explicit keyboard wrapping, Escape dismissal, scroll lock, focus restoration and destination focus support the mobile menu. Seller details use native `<details>`.
 
-`src/lib/catalog/model.ts` defines the small read-only catalog model; `mock.ts` provides six fictional items, category helpers and USD formatting from integer cents. Components consume that model, ready for a later adapter. There is no Shopify/IMS mapping or integration. `public/catalog/` illustrations are original neutral placeholders, reproducible with `node scripts/create-sample-art.mjs`; no real card names, art or certification numbers are used.
+`src/lib/catalog/model.ts` defines the small read-only catalog model; `mock.ts` provides six fictional items, category helpers and USD formatting from integer cents. Components consume that model, ready for a later adapter. There is no Shopify/IMS mapping or integration. `public/catalog/` illustrations are original neutral merchandise-format placeholders, reproducible with `node scripts/create-sample-art.mjs`; they say “Photo pending” and contain no franchise art, real card names or certification numbers. Existing fixture IDs/handles/art paths are preserved. Approved Pokémon product photographs have not been supplied and are required before a realistic merchandising review.
 
 `src/lib/site-config/index.ts` centralizes confirmed address/event facts and draft copy. Set `site.event.enabled` to `false` to remove both the announcement and event poster. No event year or recurring hours are assumed. All internal links target rendered homepage sections; Google Maps directions is the only outbound user link.
 
 Preview metadata and `X-Robots-Tag` both specify `noindex, nofollow`. There is no production canonical, sitemap, commerce schema, analytics, data collection, cart, checkout, authentication, API endpoint or deployment configuration. Noindex is not access control; keep any future shared preview protected.
 
-## Starter-file recovery
+## Instructions, documents and assets
 
-The initial repository contained mismatched filenames and no `docs/` folder. This implementation did not edit the root originals. A concurrent external edit changed binary `AGENTS.md` during the task; that change was left intact. The recovered storefront reference matches the original Git version. Correctly named working copies were added:
+Root `AGENTS.md` is the complete original readable Veriq Markdown, restored byte-for-byte from the user-supplied `Holo_Market_Codex_Starter.zip`. Future sessions should read it, then `docs/PROJECT.md`, `BRAND.md`, `CONTENT.md`, `SEO.md` and `DECISIONS.md`. `docs/INITIAL_CODEX_PROMPT.md` records the initial milestone; the user's current task takes precedence over that historical task.
 
-| Supplied file | Actual content / working copy |
-| --- | --- |
-| `PROJECT.md` | `docs/INITIAL_CODEX_PROMPT.md` |
-| `SEO.md` | `docs/PROJECT.md` |
-| `CONTENT.md` | `docs/BRAND.md` |
-| `DECISIONS.md` | `docs/CONTENT.md` |
-| `INITIAL_CODEX_PROMPT.md` | `docs/DECISIONS.md` |
-| `grand-opening-flyer.webp` | Markdown: `docs/SEO.md` |
-| `AGENTS.md` | Binary image: `docs/references/storefront-concept.webp` |
-| `HoloMarketLogo.webp` | `docs/references/retro-magazine.webp` |
-| `storefront-concept.webp` | `docs/references/grand-opening-flyer.webp` |
+Next.js 16.5.3 was observed automatically rewriting AGENTS.md during development startup. `agentRules: false` and `experimental.agentUpgrade: false` in `next.config.ts` prevent those managed-block writes, keeping the verified original intact across future sessions. Framework versions are unchanged.
 
-The user subsequently supplied the actual logo at `public/brand/HoloMarketLogo (1).webp`; its byte-identical working copy is `public/brand/HoloMarketLogo.webp`. The source has transparent space around the artwork. Layout crops only that clear space; the graphic, colors and proportions are preserved. Neither reference images nor docs are served by the app. Font license notices are retained at `public/fonts/*-OFL.txt`.
+The ZIP verified the correctly named working copies before nine redundant/misnamed files were removed. Existing implementation additions to project documents were preserved. See [starter audit](docs/STARTER_PACK_AUDIT.md) for provenance, verification and the old-to-canonical path mapping.
+
+The sole official logo is `public/brand/HoloMarketLogo.webp`, byte-identical to the ZIP original. Its graphic, colors, proportions and transparency are unchanged; layout crops only surrounding clear space. The flyer, magazine and storefront reference remain in `docs/references/`, outside public. Neither docs nor reference art are served by the app. Font licenses are retained at `public/fonts/*-OFL.txt`.
 
 ## Review before continuing
 
 Review typography/palette, headline, placeholder-art direction, category names, homepage hierarchy and mobile layout. Confirm the exact licensed flyer font, real product/store photography, actual catalog, opening year and launch deadline. Contact details, regular hours, social links, policy text and seller criteria remain unconfirmed and omitted.
 
-See `docs/DECISIONS.md` for implementation decisions and `docs/MILESTONE_1_REVIEW.md` for the review record. Stop here for design approval before inner routes or integrations.
+See [refinement review](docs/DESIGN_REFINEMENT_REVIEW.md) for this pass, `docs/DECISIONS.md` for current decisions, and `docs/MILESTONE_1_REVIEW.md` for the historical first implementation. This pass adds no new milestone, integrations, pages or deployment. Stop for design feedback before further scope.

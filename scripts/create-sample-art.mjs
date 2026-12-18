@@ -1,31 +1,70 @@
-// Original geometric placeholders. No third-party card art or brand assets.
+// Original merchandise-format placeholders, never product photography or franchise art.
 import { writeFileSync } from "node:fs";
 
-const samples = [
-  ["forest-box", "box", "FOREST STUDY", "#23654f", "#9ed5b0", "forest"],
-  ["orbit-single", "single", "ORBIT STUDY", "#8ec9b1", "#163e30", "orbit"],
-  ["lunar-slab", "slab", "LUNAR STUDY", "#24362d", "#b2d2af", "moon"],
-  ["moss-pack", "pack", "MOSS STUDY", "#376951", "#c6dcad", "forest"],
-  ["tidal-single", "single", "TIDAL STUDY", "#e8e4d3", "#2b6857", "wave"],
-  ["solar-slab", "slab", "SOLAR STUDY", "#8ebba0", "#22392c", "sun"],
-];
-function motif(type, bg, fg) {
-  const circles = `<circle cx="240" cy="245" r="81" fill="none" stroke="${fg}" stroke-width="1.5"/><circle cx="240" cy="245" r="105" fill="none" stroke="${fg}" stroke-width="1" opacity=".5"/>`;
-  if (type === "forest") return `<circle cx="272" cy="187" r="41" fill="${fg}"/>${[0,1,2,3,4].map(i => `<path d="M${118+i*44} 345V232m-24 55 24-30 24 30m-46 28 22-26 22 26" fill="none" stroke="${fg}" stroke-width="2.5"/>`).join("")}<path d="M103 355h265" stroke="${fg}"/>`;
-  if (type === "moon") return `${circles}<circle cx="240" cy="245" r="54" fill="${fg}"/><circle cx="263" cy="225" r="47" fill="${bg}"/><path d="m145 163 5 13 13 5-13 5-5 13-5-13-13-5 13-5Zm172 141 5 13 13 5-13 5-5 13-5-13-13-5 13-5Z" fill="${fg}"/>`;
-  if (type === "wave") return `${circles}${[0,1,2,3,4,5].map(i => `<path d="M120 ${225+i*19}q60-45 120 0t120 0" fill="none" stroke="${fg}" stroke-width="3"/>`).join("")}`;
-  if (type === "sun") return `${circles}<circle cx="240" cy="245" r="39" fill="${fg}"/>${Array.from({length:12},(_,i)=>`<path d="M240 185v-20" stroke="${fg}" stroke-width="3" transform="rotate(${i*30} 240 245)"/>`).join("")}`;
-  return `${circles}<ellipse cx="240" cy="245" rx="113" ry="34" fill="none" stroke="${fg}" stroke-width="3" transform="rotate(-40 240 245)"/><circle cx="240" cy="245" r="29" fill="${fg}"/><circle cx="313" cy="183" r="10" fill="${fg}"/>`;
+const ink = "#162b21";
+const paper = "#fafaf8";
+function text(x, y, value, size = 14, color = ink, extra = "") {
+  return `<text x="${x}" y="${y}" font-family="Arial, sans-serif" font-size="${size}" fill="${color}" ${extra}>${value}</text>`;
 }
-for (const [file,kind,title,bg,fg,type] of samples) {
-  const slab = kind === "slab";
-  const box = kind === "box";
-  const pack = kind === "pack";
-  const x = box ? 95 : 104, y = slab ? 111 : 84;
-  const outer = slab ? `<rect x="80" y="28" width="320" height="482" rx="20" fill="#d0d9d0" stroke="#53645b" stroke-width="3"/><rect x="91" y="39" width="298" height="460" rx="13" fill="#e1e8df" stroke="#a6b3a8"/><rect x="104" y="52" width="272" height="43" rx="3" fill="#fafaf8"/><text x="119" y="70" fill="#24362d" font-size="10" font-family="Arial,sans-serif" letter-spacing="1.7">ILLUSTRATIVE SLAB</text><text x="119" y="84" fill="#53645b" font-size="8" font-family="Arial,sans-serif">SAMPLE ONLY · NO CERTIFICATION</text>` : "";
-  const side = box ? `<path d="M95 84 143 55h264l-40 29Z" fill="#a8cdb2" stroke="#163e30" stroke-width="2"/><path d="m367 84 40-29v363l-40 31Z" fill="#174a36" stroke="#163e30" stroke-width="2"/><path d="m384 100 10-8v306l-10 8Z" fill="#73a589"/>` : "";
-  const crimp = pack ? `<path d="M104 84h272v22H104Zm0 343h272v22H104Z" fill="#162b21"/>${Array.from({length:24},(_,i)=>`<path d="M${110+i*11} 87v16m0 326v17" stroke="#9ed5b0" stroke-width="1"/>`).join("")}` : "";
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="480" height="560" viewBox="0 0 480 560"><ellipse cx="244" cy="507" rx="137" ry="14" fill="#121815" opacity=".1"/>${outer}${side}<rect x="${x}" y="${y}" width="272" height="${slab?373:365}" rx="${pack?0:box?2:13}" fill="${bg}" stroke="#163e30" stroke-width="2"/><rect x="${x+12}" y="${y+12}" width="248" height="${slab?349:341}" rx="${box||pack?0:5}" fill="none" stroke="${fg}" stroke-width="1" opacity=".65"/><g fill="${fg}" font-family="Arial,sans-serif"><text x="${x+26}" y="${y+39}" font-size="9" letter-spacing="2.4">COLLECTIBLE STUDIES</text><text x="${x+26}" y="${y+65}" font-size="22" font-weight="700" letter-spacing=".5">${title}</text></g>${motif(type,bg,fg)}<path d="M${x+26} ${y+295}h220" stroke="${fg}" opacity=".6"/><text x="${x+26}" y="${y+319}" fill="${fg}" font-family="Arial,sans-serif" font-size="10" letter-spacing="2">ORIGINAL SAMPLE ART</text><text x="${x+26}" y="${y+337}" fill="${fg}" font-family="Arial,sans-serif" font-size="8" letter-spacing="1.1">DESIGN PREVIEW · NOT A REAL PRODUCT</text>${crimp}</svg>`;
-  const illustration = svg.replace(motif(type,bg,fg), `<g transform="translate(240 275) scale(.8) translate(-240 -245)">${motif(type,bg,fg)}</g>`);
-  writeFileSync(new URL(`../public/catalog/${file}.svg`,import.meta.url),illustration);
+function photoArea(x, y, width, height, background = "#dce8dc") {
+  return `<rect x="${x}" y="${y}" width="${width}" height="${height}" fill="${background}"/>
+    <path d="M${x+18} ${y+18}h18m-18 0v18m${width-36} -18h-18m18 0v18M${x+18} ${y+height-18}h18m-18 0v-18m${width-36} 18h-18m18 0v-18" fill="none" stroke="${ink}" opacity=".45"/>
+    ${text(x+width/2,y+height/2-3,"PHOTO",20,ink,'text-anchor="middle" font-weight="700" letter-spacing="2"')}
+    ${text(x+width/2,y+height/2+21,"PENDING",20,ink,'text-anchor="middle" font-weight="700" letter-spacing="2"')}`;
+}
+function card({ slab = false, alternate = false } = {}) {
+  const y = slab ? 123 : 90;
+  const x = slab ? 118 : 110;
+  const width = slab ? 244 : 260;
+  const outer = slab ? `<rect x="80" y="28" width="320" height="482" rx="18" fill="#dce3dc" stroke="#52655a" stroke-width="3"/>
+    <rect x="91" y="39" width="298" height="460" rx="12" fill="#eef1e9" stroke="#a6b3a8"/>
+    <rect x="105" y="53" width="270" height="51" rx="3" fill="${paper}" stroke="#52655a"/>
+    ${text(119,75,"GRADED CARD",14,ink,'font-weight="700" letter-spacing="1"')}
+    ${text(119,91,"PLACEHOLDER · NO CERTIFICATION",8)}` : "";
+  return `${outer}<rect x="${x-7}" y="${y-7}" width="${width+14}" height="366" rx="12" fill="#c0d0c1" stroke="#52655a"/>
+    <rect x="${x}" y="${y}" width="${width}" height="352" rx="8" fill="${alternate ? "#9dc4ac" : "#f1eedf"}" stroke="${ink}" stroke-width="2"/>
+    ${text(x+18,y+29,"SINGLE CARD",16,ink,'font-weight="700" letter-spacing="1"')}
+    ${photoArea(x+16,y+45,width-32,205,alternate ? "#d8e4d7" : "#bfd4bf")}
+    <path d="M${x+18} ${y+274}h${width-36}m-${width-36} 16h${width-80}" stroke="${ink}" opacity=".5"/>
+    ${text(x+18,y+325,"ILLUSTRATED PLACEHOLDER",9,ink,'letter-spacing=".8"')}`;
+}
+function pack(x = 140, y = 68, scale = 1) {
+  return `<g transform="translate(${x} ${y}) scale(${scale})">
+    <path d="M0 0h200v400H0Z" fill="#217553" stroke="${ink}" stroke-width="3"/>
+    <path d="M0 0h200v24H0Zm0 376h200v24H0Z" fill="${ink}"/>
+    ${Array.from({length:18},(_,i)=>`<path d="M${6+i*11} 3v18m0 358v18" stroke="#9ecbb0"/>`).join("")}
+    ${text(18,54,"SEALED",12,paper,'letter-spacing="3"')}
+    ${text(18,91,"BOOSTER",27,paper,'font-weight="900"')}
+    ${text(18,121,"PACK",27,paper,'font-weight="900"')}
+    ${photoArea(16,147,168,155)}
+    ${text(18,342,"SAMPLE ONLY",13,paper,'font-weight="700" letter-spacing="2"')}
+    ${text(18,360,"NOT A REAL PRODUCT",9,paper)}</g>`;
+}
+function box() {
+  return `<path d="m83 224 55-36h275l-46 36Z" fill="#afceb5" stroke="${ink}" stroke-width="2"/>
+    <path d="m367 224 46-36v258l-46 29Z" fill="#155c41" stroke="${ink}" stroke-width="2"/>
+    <path d="M115 197V78h255v119" fill="#217553" stroke="${ink}" stroke-width="2"/>
+    ${text(137,108,"SEALED BOOSTER BOX",16,paper,'font-weight="700"')}
+    ${text(137,130,"ILLUSTRATED PLACEHOLDER",9,paper,'letter-spacing="1"')}
+    ${pack(115,147,.42)}${pack(181,151,.42)}${pack(247,147,.42)}
+    <path d="M83 224h284v251H83Z" fill="#268462" stroke="${ink}" stroke-width="3"/>
+    ${text(104,258,"SEALED",13,paper,'letter-spacing="3"')}
+    ${text(104,295,"BOOSTER",32,paper,'font-weight="900"')}
+    ${text(104,331,"BOX",32,paper,'font-weight="900"')}
+    <path d="m83 354 284-27v79L83 433Z" fill="${paper}"/>
+    <g transform="rotate(-5 225 380)">${text(225,379,"PHOTO PENDING",21,ink,'text-anchor="middle" font-weight="700"')}</g>
+    ${text(104,454,"SAMPLE ONLY · NOT A REAL PRODUCT",9,paper)}`;
+}
+
+const samples = [
+  ["forest-box", box()],
+  ["orbit-single", card()],
+  ["lunar-slab", card({slab:true})],
+  ["moss-pack", pack()],
+  ["tidal-single", card({alternate:true})],
+  ["solar-slab", card({slab:true,alternate:true})],
+];
+for (const [filename, illustration] of samples) {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="480" height="560" viewBox="0 0 480 560"><ellipse cx="244" cy="515" rx="137" ry="13" fill="${ink}" opacity=".1"/>${illustration}</svg>`;
+  writeFileSync(new URL(`../public/catalog/${filename}.svg`,import.meta.url),svg);
 }
