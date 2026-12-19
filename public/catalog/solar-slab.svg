@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="560" viewBox="0 0 480 560"><ellipse cx="244" cy="515" rx="137" ry="13" fill="#162b21" opacity=".1"/><rect x="80" y="28" width="320" height="482" rx="18" fill="#dce3dc" stroke="#52655a" stroke-width="3"/>
+    <rect x="91" y="39" width="298" height="460" rx="12" fill="#eef1e9" stroke="#a6b3a8"/>
+    <rect x="105" y="53" width="270" height="51" rx="3" fill="#fafaf8" stroke="#52655a"/>
+    <text x="119" y="75" font-family="Arial, sans-serif" font-size="14" fill="#162b21" font-weight="700" letter-spacing="1">GRADED CARD</text>
+    <text x="119" y="91" font-family="Arial, sans-serif" font-size="8" fill="#162b21" >PLACEHOLDER · NO CERTIFICATION</text><rect x="111" y="116" width="258" height="366" rx="12" fill="#c0d0c1" stroke="#52655a"/>
+    <rect x="118" y="123" width="244" height="352" rx="8" fill="#9dc4ac" stroke="#162b21" stroke-width="2"/>
+    <text x="136" y="152" font-family="Arial, sans-serif" font-size="16" fill="#162b21" font-weight="700" letter-spacing="1">SINGLE CARD</text>
+    <rect x="134" y="168" width="212" height="205" fill="#d8e4d7"/>
+    <path d="M152 186h18m-18 0v18m176 -18h-18m18 0v18M152 355h18m-18 0v-18m176 18h-18m18 0v-18" fill="none" stroke="#162b21" opacity=".45"/>
+    <text x="240" y="267.5" font-family="Arial, sans-serif" font-size="20" fill="#162b21" text-anchor="middle" font-weight="700" letter-spacing="2">PHOTO</text>
+    <text x="240" y="291.5" font-family="Arial, sans-serif" font-size="20" fill="#162b21" text-anchor="middle" font-weight="700" letter-spacing="2">PENDING</text>
+    <path d="M136 397h208m-208 16h164" stroke="#162b21" opacity=".5"/>
+    <text x="136" y="448" font-family="Arial, sans-serif" font-size="9" fill="#162b21" letter-spacing=".8">ILLUSTRATED PLACEHOLDER</text></svg>
