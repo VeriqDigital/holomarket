@@ -1,6 +1,6 @@
 # Holo Market — homepage design preview
 
-Homepage design preview, refined after PR #1: official Holo Market branding, flyer-inspired uppercase headlines, Pokémon-focused copy, and clearly labeled booster-box/pack/card/slab placeholders. Local filters, seller information and opening/location sections remain intact. Online sales and seller submissions are not live. No credentials required.
+**Alternative Design C — `InitialBuildC`.** A separate, predominantly dark storefront interpretation of the client's original concept: featured-product hero, diagonal green graphics, category panels, four-column desktop retail grid and compact seller/store/footer. This branch starts from `InitialBuildB` and is for comparison, not an approved replacement for Options A/B. Official branding, local mock catalog and accessibility remain intact. Online sales/submissions are not live; no credentials required. See [Design C review](docs/ALTERNATIVE_DESIGN_C.md).
 
 ## Run locally
 
@@ -28,7 +28,7 @@ npm run build
 npm run test:e2e
 ```
 
-Browser QA uses installed Google Chrome (`channel: "chrome"`), headless. Install Chrome if unavailable. The e2e runner starts and stops the production server on port 3000, which must be free; build first. Screenshots are saved under `qa/artifacts/` and ignored by Git. Browser tests cover 320, 375, 768, 1024 and 1440px, filtering, links, private references, image loading, menu keyboard focus/Escape, reduced motion and axe WCAG A/AA checks. Automated checks are not a complete accessibility audit or coverage of Safari/Firefox.
+Browser QA uses installed Google Chrome (`channel: "chrome"`), headless. Install Chrome if unavailable. The e2e runner starts and stops the production server on port 3000, which must be free; build first. Screenshots are saved under `qa/artifacts/` and ignored by Git. Browser tests cover 320, 375, 768, 1024, 1440 and 1920px, container/grid density, filtering/reset, sample/seller disclosures, links, private references, image loading, menu keyboard focus/Escape, reduced motion and axe WCAG A/AA checks. Automated checks are not a complete accessibility audit or coverage of Safari/Firefox.
 
 ## Installed stack and boundaries
 
@@ -60,4 +60,4 @@ The sole official logo is `public/brand/HoloMarketLogo.webp`, byte-identical to 
 
 Review typography/palette, headline, placeholder-art direction, category names, homepage hierarchy and mobile layout. Confirm the exact licensed flyer font, real product/store photography, actual catalog, opening year and launch deadline. Contact details, regular hours, social links, policy text and seller criteria remain unconfirmed and omitted.
 
-See [refinement review](docs/DESIGN_REFINEMENT_REVIEW.md) for this pass, `docs/DECISIONS.md` for current decisions, and `docs/MILESTONE_1_REVIEW.md` for the historical first implementation. This pass adds no new milestone, integrations, pages or deployment. Stop for design feedback before further scope.
+See [Alternative C](docs/ALTERNATIVE_DESIGN_C.md) for the current design, `docs/DECISIONS.md` for branch-specific decisions, and the refinement/milestone reviews for A/B history. No integration, extra route, deployment or merge is included. Stop at the homepage comparison before further scope.

@@ -1,27 +1,25 @@
 import Image from "next/image";
 import { Arrow } from "@/components/ui/arrow";
+import { listProducts } from "@/lib/catalog/mock";
 
 export function Hero() {
+  const featured = listProducts("sealed")[0];
   return (
     <section className="hero" aria-labelledby="hero-heading">
       <div className="container hero-grid">
         <div className="hero-copy">
-          <p className="eyebrow"><span className="small-star" aria-hidden="true">✳</span> Pokémon cards & collectibles</p>
-          <h1 id="hero-heading">Find your<br />next <span>chase.</span></h1>
-          <p className="hero-description">Pokémon cards. Sealed packs. A new favorite for your binder. Explore the next chapter of your collection at Holo Market.</p>
+          <p className="eyebrow">Featured preview <span aria-hidden="true" /></p>
+          <h1 id="hero-heading">Sealed booster<br /><span>boxes.</span></h1>
+          <p className="hero-category">Pokémon cards & collectibles</p>
+          <p className="hero-description">A fresh pack. A new possibility. Discover the next addition to your collection at Holo Market.</p>
           <a className="button button-primary" href="#catalog">Shop Cards <Arrow /></a>
-          <a className="hero-secondary" href="#sell">Have cards to sell? <span aria-hidden="true">↗</span></a>
         </div>
         <figure className="hero-art">
-          <div className="art-kicker"><span>Packs. Singles. Slabs.</span><span aria-hidden="true">↙</span></div>
-          <div className="hero-art-surface" aria-hidden="true" />
-          <div className="art-star star-one" aria-hidden="true">✦</div>
-          <Image className="hero-card card-back" src="/catalog/forest-box.svg" alt="Illustrated booster display box placeholder, marked photo pending" width={480} height={560} sizes="(max-width: 767px) 230px, 320px" priority />
-          <Image className="hero-card card-front" src="/catalog/lunar-slab.svg" alt="Illustrated graded card placeholder, marked photo pending, without certification" width={480} height={560} sizes="(max-width: 767px) 250px, 340px" priority />
-          <figcaption><span className="art-caption-line" />Illustrated placeholders · Product photos pending</figcaption>
+          <span className="hero-art-rule" aria-hidden="true" />
+          <Image className="hero-product" src={featured.image} alt={featured.imageAlt} width={480} height={560} sizes="(max-width: 767px) 330px, 470px" priority />
+          <figcaption>Illustrated sample · Approved product photo pending</figcaption>
         </figure>
       </div>
-      <div className="hero-bottom container"><span>Sealed products · Singles · Graded slabs</span><span className="hero-bottom-right">Find a place in your collection. <span aria-hidden="true">↓</span></span></div>
     </section>
   );
 }

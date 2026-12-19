@@ -4,13 +4,27 @@ Keep current approved state in PROJECT, BRAND, CONTENT and SEO. Add newer entrie
 
 ## Current Priority
 
-Review and refine the existing homepage design. Preserve its Next.js architecture, component boundaries, local mock catalog and working interactions. This is a focused refinement/hygiene pass, not a new feature milestone. Design remains the current priority.
+Create Alternative Design C exclusively on InitialBuildC, branched from InitialBuildB. The client's storefront concept now leads visual composition and retail density on this branch. Preserve architecture, dependencies, local catalog, official identity, accessibility and repository hygiene. A/B remain separate alternatives, not overwritten or merged.
 Waiting on: exact flyer font/license, actual products/photos, opening year/deadline confirmation, client design approval.
 Do not work on yet: live Shopify/IMS, authentication, checkout, payment, data collection, seller offer automation, QR implementation, deployment.
 
 Milestone 1 is now implemented for review. See MILESTONE_1_REVIEW.md. Further routes/integrations remain paused until storefront feedback.
 
 ## Decision Log
+
+### 2026-12-18 — Alternative C follows the original storefront concept
+**Source:** User-supplied “Holo Market — Alternative Design C” brief and storefront reference.
+**Status:** Implemented as a comparison direction on InitialBuildC; not client-approved or a replacement for A/B.
+
+Decision: make the concept primary for layout/atmosphere/merchandising, while retaining the official logo and rounded flyer-inspired type. Compose a dark forest/charcoal storefront with a wide container, featured sealed-product showcase, diagonal green graphics, three bordered category panels, four-column desktop retail grid, horizontal informational seller feature and compact store/brand footer. No fake search/cart/upload/newsletter controls, copied product artwork or unconfirmed shipping/hours.
+
+Preserve existing catalog model and all six fixtures, server/client boundaries, native menu/filter behavior, noindex and byte-exact restored AGENTS.md. Native product sample disclosures and all-samples reset are local preview interactions. No new package, page, integration, collection of data, merge or deployment.
+
+Supersedes: earlier light editorial composition proposals only on this branch. Does not alter approved business facts or the InitialBuild/InitialBuildB refs. Baseline B: 6c354bf03c43f68e493f1e6cf897710a5f838dc5. Full review and asset requirements: ALTERNATIVE_DESIGN_C.md.
+
+Validation: lint, strict typecheck, 3 unit tests, production build and 8 Chrome browser tests passed. Checked six widths from 320 to 1920px, exact content widths/retail column counts, noindex, local interactions, keyboard/touch menu, reduced motion and automated A/AA checks. Actual final desktop/mobile screenshots inspected. The initial inherited Tailwind width cap was corrected after screenshot review. No new dependency or route, or change to A/B refs, official asset bytes or restored root instructions.
+
+Follow-up: compare A/B/C with the client, supply approved real Pokémon product photography, confirm exact font/license, actual catalog and opening year. Final visual assessment remains limited by placeholders.
 
 ### 2026-12-18 — Focused homepage refinement and verified starter cleanup
 **Source:** User requested a review of PR #1, supplied the original starter ZIP and authorized design refinement plus repository hygiene.

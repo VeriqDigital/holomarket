@@ -2,7 +2,7 @@ import { test, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import { mkdirSync } from "node:fs";
 
-for (const width of [320, 375, 768, 1024, 1440]) {
+for (const width of [320, 375, 768, 1024, 1440, 1920]) {
   test(`homepage at ${width}px: layout, links, imagery and accessibility`, async ({ page }) => {
     const errors: string[] = [];
     page.on("pageerror", error => errors.push(error.message));
@@ -14,6 +14,10 @@ for (const width of [320, 375, 768, 1024, 1440]) {
     await expect(page.locator("h1")).toHaveCount(1);
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", "noindex, nofollow");
     await expect(page.locator(".product-card")).toHaveCount(6);
+    const columns = await page.locator(".product-grid").evaluate(node => getComputedStyle(node).gridTemplateColumns.split(" ").length);
+    expect(columns).toBe(width >= 1024 ? 4 : width >= 768 ? 3 : width >= 375 ? 2 : 1);
+    const contentWidth = await page.locator(".header-inner").evaluate(node => node.getBoundingClientRect().width);
+    expect(contentWidth).toBe(width >= 1200 ? Math.min(1440, width - 64) : width >= 768 ? width - 48 : width - 32);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
     const brokenAnchors = await page.locator('a[href^="#"]').evaluateAll(links => links.map(link => link.getAttribute("href")!).filter(href => !document.getElementById(href.slice(1))));
     expect(brokenAnchors).toEqual([]);
@@ -47,9 +51,16 @@ test("catalog categories, sample states, seller info and local links work", asyn
   await expect(page.locator(".product-card")).toHaveCount(2);
   await page.getByRole("button", { name: "All samples", exact: true }).click();
   await expect(page.locator(".product-card")).toHaveCount(6);
-  await page.locator("summary").click();
-  await expect(page.locator("details")).toHaveAttribute("open", "");
-  await expect(page.locator("details")).toContainText("Submissions and offers are not available yet");
+  const sample = page.locator(".product-card").first();
+  await sample.locator("summary").click();
+  await expect(sample.locator("details")).toHaveAttribute("open", "");
+  await expect(sample.locator("details")).toContainText("Purchasing is unavailable in this preview");
+  await page.getByRole("button", { name: "Singles", exact: true }).click();
+  await page.getByRole("button", { name: "View all samples", exact: true }).click();
+  await expect(page.locator(".product-card")).toHaveCount(6);
+  await page.locator("#sell summary").click();
+  await expect(page.locator("#sell details")).toHaveAttribute("open", "");
+  await expect(page.locator("#sell details")).toContainText("Submissions and offers are not available yet");
   expect(await page.locator("form, input, textarea").count()).toBe(0);
   for (const path of ["/docs/PROJECT.md", "/docs/references/grand-opening-flyer.webp", "/AGENTS.md", "/shop", "/api/submit"]) {
     expect((await page.request.get(path)).status()).toBe(404);
