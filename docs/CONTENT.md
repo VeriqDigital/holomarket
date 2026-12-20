@@ -2,6 +2,12 @@
 
 Status legend: **Confirmed** = client/user supplied fact; **Draft** = proposed preview copy awaiting approval; **[CONFIRM]** = unknown, omit from production until resolved. Sample products and prices are not actual inventory.
 
+## Milestone 2 preview state ? December 20, 2026
+
+Dominick selected Option C; design exploration is complete. Shop, sealed/singles/graded collections, product details and a local persistent cart now form a mock shopping experience. The 21 fictional samples (seven per category) include sample sets/card numbers, languages, conditions, grading companies/grades, prices and quantity limits. None represent actual inventory or certification. Original placeholder illustrations are reused; approved product photography and exact licensed typography remain required. No shipping/returns/authenticity commitments were added.
+
+Current actions: Shop Cards ? /shop; category panels ? /collections/sealed, /collections/singles, /collections/graded; product cards ? /shop/[handle]; Add to Cart ? local browser cart; cart ? /cart. Seller and physical-store information remain at /#sell and /#visit. Checkout is explicitly unavailable. Shopify, IMS, live transactions and seller submission backend remain deferred. The PR 1 descriptions below preserve the earlier milestone context.
+
 ## 1. Business Identity
 
 - Public name: Holo Market (confirmed).

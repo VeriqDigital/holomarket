@@ -1,8 +1,10 @@
 # Project Brief — Holo Market
 
-Updated 2026-12-18. [CONFIRM] means unknown; proposed items require review, not public facts.
+Updated 2026-12-20. [CONFIRM] means unknown; proposed items require review, not public facts.
 
-**Current branch: Alternative Design C (`InitialBuildC`).** This is a separate homepage comparison built from `InitialBuildB`, with the original storefront concept driving a predominantly dark retail composition, featured-product hero, category panels, dense retail grid and compact seller/store/footer. It does not replace or modify Options A/B. Current user direction supersedes earlier visual proposals below on this branch; confirmed business facts and deferred integrations remain unchanged. See ALTERNATIVE_DESIGN_C.md for the scope, validation and asset requirements.
+**Current milestone: Milestone 2 — Storefront Development, exclusively on `feature/storefront` from updated `main` (`b037cd7`).** Dominick selected Alternative Design C on December 20, 2026. Design exploration is complete; Option C is the canonical visual foundation, with individual details open to refinement. Earlier A/B/C exploration decisions below and in their review documents remain historical records.
+
+Scope: functional mock shop, three collection routes, product detail pages and local persistent cart. Preserve the selected homepage composition. Shopify, IMS, live stock, checkout/payments, authentication, seller backend, QR features and production deployment remain deferred. Approved product photography and the exact licensed brand typography remain outstanding. See [Milestone 2 review](MILESTONE_2_REVIEW.md).
 
 ## 1. Project Identity
 
@@ -13,7 +15,7 @@ Updated 2026-12-18. [CONFIRM] means unknown; proposed items require review, not 
 | Client contact | Dominick |
 | Veriq contact | Mick Enev |
 | Type | New custom e-commerce storefront with future seller intake |
-| Stage | Development kickoff; contracts signed and initial payment received |
+| Stage | Milestone 2 mock storefront; selected Option C foundation |
 | Production domain | holomarket.co (intended; DNS/hosting not confirmed) |
 
 The site should present Holo Market's distinctive cards-and-collectibles identity, help visitors discover and eventually buy inventory online, support the physical Lisle store, and eventually accept cards for sale. Build the design independently of commerce infrastructure; approve the visual experience before implementing the integrations.
@@ -22,8 +24,9 @@ The site should present Holo Market's distinctive cards-and-collectibles identit
 
 - Primary: make collectible shopping intuitive and visually distinctive; eventual purchase through Shopify-managed checkout.
 - Secondary: drive card-selling inquiries, communicate the store location/opening event, and establish a recognizable brand.
-- First milestone conversion: “Shop Cards” scrolls to a functional homepage preview of the catalog/featured products. “Sell Your Cards” leads to an informative preview section, not a live submission.
-- Eventual conversions: browse product details, add to cart, checkout, submit card details, view store information.
+- Historical first milestone conversion: “Shop Cards” scrolls to a functional homepage preview of the catalog/featured products. “Sell Your Cards” leads to an informative preview section, not a live submission.
+- Milestone 2 conversions: browse/search/filter, open product details, add to a local demo cart; no checkout.
+- Eventual production conversions: browse product details, add to cart, checkout, submit card details, view store information.
 - Success: a visitor immediately understands what Holo Market offers and how to browse or sell, with coherent branding on every viewport.
 
 ## 3. Audience
@@ -37,17 +40,17 @@ Physical location: 5401 Patton Dr, Suite 106, Lisle, IL 60532, USA (client flyer
 
 ## 5. Scope
 
-### Planned information architecture (route names proposed)
+### Information architecture (mock shopping routes implemented in Milestone 2)
 
 | Page | Route | Purpose | Status |
 |---|---|---|---|
-| Home | / | Brand, featured merchandise, sell and visit entry points | PR 1 |
-| Shop | /shop | Browse, search, filter, sort | Later mock design |
-| Product detail | /shop/[handle] | Images, price, condition/grade, availability | Later mock design |
-| Collections | /collections/[handle] | Category browsing | Later mock design; taxonomy pending |
+| Home | / | Brand, featured merchandise, sell and visit entry points | Implemented; Option C selected |
+| Shop | /shop | Browse, search, filter, sort | Implemented in Milestone 2 |
+| Product detail | /shop/[handle] | Images, price, condition/grade, availability | Implemented in Milestone 2 |
+| Collections | /collections/[handle] | Category browsing | Implemented: sealed, singles, graded; production taxonomy pending |
 | Sell | /sell | Explain seller pathway | Later |
 | Submit card | /sell/submit | Card details/condition/cert intake | Later, workflow pending |
-| Cart | /cart | Items, quantity, subtotal | Later mock design |
+| Cart | /cart | Items, quantity, subtotal | Implemented in Milestone 2 |
 | About | /about | Confirmed brand story | Later |
 | Contact/visit | /contact | Location, approved contact details | Later |
 | Events | /events | If recurring events warrant a page | Proposed, not committed |
@@ -69,7 +72,7 @@ Design variations may improve order; no extra generic testimonial/statistic bloc
 Shopify SDK/API, credentials, authentication, database, IMS calls, real inventory/prices, checkout/payments, shipping calculations, real submissions, QR generation, deployment/DNS, analytics, full inner pages and custom POS. Do not add pretend backend endpoints.
 
 ### Later scope and conditional ideas
-- Mock storefront routes and cart after homepage design direction is validated.
+- Milestone 2 implements mock storefront routes and cart after Option C selection.
 - Shopify catalog, inventory, pricing, cart/checkout integration after design approval.
 - Seller portal/intake, with card name, set/year, condition, grading company/grade/cert number where relevant. Contact requirements, storage, admin destination, consent and upload limits [CONFIRM].
 - IMS-linked buy price and QR link to customer-facing price page: verify source API, identifier mapping, Shopify sync, price freshness, QR ownership and routing before implementation.
@@ -114,11 +117,11 @@ Greenfield, only Veriq docs reused. No previous client identifiers known. If usi
 - Dominick wants an older magazine aesthetic, taking cues from provided flyer, logo, concept and magazine image.
 - User explicitly prioritizes storefront design before Shopify integration.
 - Four client-liked sites are listed in BRAND; use ideas, not exact layouts or copied assets.
-- Exact brand font, approved palette and design sign-off pending.
+- Option C selected December 20, 2026. Exact brand font/license, approved product photography and individual visual refinements remain open.
 
 ## 11. Open Questions
 
-Design: exact font/license, logo variants/favicon, approved product photography, brand/social links, actual categories, homepage approval.
+Design: exact font/license, logo variants/favicon, approved product photography, brand/social links and actual production categories. Homepage direction selected; final production content approval remains open.
 Launch: confirm opening year (flyer lacks year; 2027 inferred), whether site must launch by opening, store hours, contact, privacy/returns/shipping policies, pickup and delivery geography.
 Integration (non-blocking now): Shopify store access, IMS name and sync behavior, authoritative prices/stock, seller submission process, offer rules and QR labels.
 
@@ -128,9 +131,9 @@ Integration (non-blocking now): Shopify store access, IMS name and sync behavior
 |---|---|
 | Contract and initial payment | Complete (user confirmed) |
 | Starter docs and references | Prepared |
-| Foundation/design system/homepage with mock data | Implemented; focused design refinement ready for review |
-| Internal responsive QA and client design review | Automated QA complete; client review pending |
-| Remaining mock shopping pages and approval | Pending |
+| Foundation/design system/homepage with mock data | Complete; Option C selected December 20, 2026 |
+| Internal responsive QA and client design review | Exploration complete; Option C canonical, details may be refined |
+| Milestone 2 mock shopping pages and local cart | Implemented; see MILESTONE_2_REVIEW.md for validation and review limits |
 | Shopify integration and real catalog | Deferred |
 | Seller portal / IMS / QR discovery and implementation | Deferred |
 | Confirm content, policies, SEO, checkout and security | Pending |

@@ -1,6 +1,8 @@
 # Alternative Design C — client-inspired storefront
 
-Status: third homepage direction for comparison, **not an approved replacement for A or B**. Work is isolated to `InitialBuildC`, created from `InitialBuildB` at `6c354bf03c43f68e493f1e6cf897710a5f838dc5`. The `InitialBuild` and `InitialBuildB` refs/content are preserved.
+**Update December 20, 2026:** Dominick selected Option C as the canonical foundation; design exploration is complete. Individual visual details remain open to refinement. Milestone 2 extends this direction on feature/storefront from updated main; see MILESTONE_2_REVIEW.md. Product photography and exact licensed typography remain outstanding. Shopify/IMS/live transactions remain deferred.
+
+Historical exploration record follows unchanged. At the time of exploration, status: third homepage direction for comparison, **not an approved replacement for A or B**. Work is isolated to `InitialBuildC`, created from `InitialBuildB` at `6c354bf03c43f68e493f1e6cf897710a5f838dc5`. The `InitialBuild` and `InitialBuildB` refs/content are preserved.
 
 The user's Design C brief overrides earlier visual-direction proposals on this branch. The supplied storefront concept now leads the layout, merchandising, density and atmosphere. The official logo remains authoritative for identity; the flyer supplies rounded display type and green/white/charcoal character. The automotive magazine is secondary editorial inspiration.
 
