@@ -2,11 +2,21 @@
 
 Status legend: **Confirmed** = client/user supplied fact; **Draft** = proposed preview copy awaiting approval; **[CONFIRM]** = unknown, omit from production until resolved. Sample products and prices are not actual inventory.
 
-## Milestone 2 preview state ? December 20, 2026
+## Milestone 3 seller frontend - current preview
+
+User authorized /sell and /sell/submit on feature/seller-portal after Milestone 2 merged via PR #4. This authorization covers a frontend demonstration, not confirmed buying policies or a live submission service. Current seller navigation and homepage CTA lead to /sell; its primary CTA leads to /sell/submit. Visit information remains at /#visit.
+
+Proposed flow: add raw/graded cards, review entries, enter fictional contact details, final review, local demo completion. Multiple entries can describe a collection; raw entries have quantities and each graded entry represents one slab. No receipt by Holo Market, offer, tracking number, price, acceptance, payment, timing or shipping commitment is implied. FAQ content describes only this interface and its preview limitations.
+
+Proposed fields: card/set names, card number, optional year, language, optional notes, optional front/back photos; raw condition/finish/quantity; graded company/grade/certification. Condition choices and PSA/BGS/CGC/Other are interface examples, not an acceptance list. Certification formats remain flexible and are never externally verified. Required contact fields are first/last name and email, with optional phone and notes; use fictional details only. No payment, banking or ID information is requested.
+
+Interface limits (configurable proposals, not business rules): 50 entries, 1-999 matching raw copies per entry, JPEG/PNG/WebP and 10 MB per optional image, bounded text lengths. Files and all contact/card data stay in page memory, with no transmission or browser-storage persistence. Clear requires confirmation; reload/leaving discards the page draft. Client-side checks support usability only and are not a production security boundary. Actual intake, required photos, buying standards, consent/retention and merchant review rules remain unconfirmed. Shopify remains the planned management interface for products, images, collections and supported editable storefront content; implementation is deferred.
+
+## Historical Milestone 2 preview state - December 20, 2026
 
 Dominick selected Option C; design exploration is complete. Shop, sealed/singles/graded collections, product details and a local persistent cart now form a mock shopping experience. The 21 fictional samples (seven per category) include sample sets/card numbers, languages, conditions, grading companies/grades, prices and quantity limits. None represent actual inventory or certification. Original placeholder illustrations are reused; approved product photography and exact licensed typography remain required. No shipping/returns/authenticity commitments were added.
 
-Current actions: Shop Cards ? /shop; category panels ? /collections/sealed, /collections/singles, /collections/graded; product cards ? /shop/[handle]; Add to Cart ? local browser cart; cart ? /cart. Seller and physical-store information remain at /#sell and /#visit. Checkout is explicitly unavailable. Shopify, IMS, live transactions and seller submission backend remain deferred. The PR 1 descriptions below preserve the earlier milestone context.
+Current actions: Shop Cards -> /shop; category panels -> /collections/sealed, /collections/singles, /collections/graded; product cards -> /shop/[handle]; Add to Cart -> local browser cart; cart -> /cart. Seller and physical-store information remain at /#sell and /#visit. Checkout is explicitly unavailable. Shopify, IMS, live transactions and seller submission backend remain deferred. The PR 1 descriptions below preserve the earlier milestone context.
 
 ## 1. Business Identity
 

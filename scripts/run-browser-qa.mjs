@@ -7,13 +7,15 @@ import { setTimeout as delay } from "node:timers/promises";
 import { createServer } from "node:net";
 
 if (!existsSync(".next/BUILD_ID")) throw new Error("Run npm run build before browser QA.");
+const port = Number(process.env.QA_PORT || 3000);
+if (!Number.isInteger(port) || port < 1 || port > 65535) throw new Error("QA_PORT must be a valid port number.");
 const probe = createServer();
 await new Promise((resolveReady, reject) => {
-  probe.once("error", () => reject(new Error("Port 3000 must be free for browser QA. Stop the local preview first.")));
-  probe.listen(3000, () => probe.close(resolveReady));
+  probe.once("error", () => reject(new Error(`Port ${port} must be free for browser QA. Choose another QA_PORT or stop the local preview first.`)));
+  probe.listen(port, () => probe.close(resolveReady));
 });
 
-const server = spawn(process.execPath, [resolve("node_modules/next/dist/bin/next"), "start", "--port", "3000"], { stdio: "inherit" });
+const server = spawn(process.execPath, [resolve("node_modules/next/dist/bin/next"), "start", "--port", String(port)], { stdio: "inherit" });
 let runner;
 const stopChildren = () => { runner?.kill(); server.kill(); };
 process.once("SIGINT", stopChildren);
@@ -23,7 +25,7 @@ try {
   let ready = false;
   while (Date.now() < deadline) {
     if (server.exitCode !== null) throw new Error("Preview server failed to start.");
-    try { ready = (await fetch("http://localhost:3000", { signal: AbortSignal.timeout(1000) })).ok; } catch { /* Wait for startup. */ }
+    try { ready = (await fetch(`http://localhost:${port}`, { signal: AbortSignal.timeout(1000) })).ok; } catch { /* Wait for startup. */ }
     if (ready) break;
     await delay(150);
   }

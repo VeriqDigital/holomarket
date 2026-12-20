@@ -5,5 +5,5 @@ export default defineConfig({
   workers: 1,
   reporter: "list",
   outputDir: "qa/artifacts/results",
-  use: { baseURL: "http://localhost:3000", channel: "chrome", headless: true },
+  use: { baseURL: `http://localhost:${process.env.QA_PORT || 3000}`, channel: "chrome", headless: true },
 });

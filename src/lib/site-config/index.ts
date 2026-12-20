@@ -12,6 +12,6 @@ export const navigation = [
   { label: "Sealed", href: "/collections/sealed" },
   { label: "Singles", href: "/collections/singles" },
   { label: "Graded", href: "/collections/graded" },
-  { label: "Sell your cards", href: "/#sell" },
+  { label: "Sell your cards", href: "/sell" },
   { label: "Visit us", href: "/#visit" },
 ] as const;
