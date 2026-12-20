@@ -469,3 +469,4 @@ button:disabled { opacity: .65; cursor: not-allowed; transform: none; }
   .footer nav { display: grid; grid-template-columns: repeat(2,1fr); gap: 4px 20px; }
 }
 @media (min-width: 1200px) { .footer-main { grid-template-columns: 280px 1fr 220px; } }
+.seller-home-link { width: 100%; padding-inline: 17px; justify-content: space-between; gap: 12px; color: var(--mint); font-size: 16px; }

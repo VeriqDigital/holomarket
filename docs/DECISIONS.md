@@ -4,11 +4,24 @@ Keep current approved state in PROJECT, BRAND, CONTENT and SEO. Add newer entrie
 
 ## Current Priority
 
-Complete Milestone 2 on `feature/storefront`, based on updated `main` with selected Option C. Dominick selected C December 20, 2026; exploration is complete and C is canonical. Preserve its homepage composition and extend the same system into the mock shopping experience.
-Waiting on: exact flyer font/license, approved product photography, real catalog/taxonomy, opening year/deadline and production policies.
-Deferred: Shopify/IMS, authentication, checkout/payment, seller backend, automated offers, QR, merge and deployment.
+Complete Milestone 3 seller frontend on feature/seller-portal from main after PR #4 (77f44d2). Preserve the merged mock storefront and Option C. Seller policies and integration workflows remain proposed and unconfirmed.
+Waiting on: approved photography/font, real catalog, business/contact/event facts, seller requirements, policies and later Shopify/IMS discovery.
+Deferred: seller transmission/storage, actual offers, certification checks, Shopify/IMS, authentication, payments, QR, merge and deployment.
 
 ## Decision Log
+
+### 2026-12-20 - Milestone 3 frontend-only seller portal
+**Source:** User-supplied Milestone 3 seller frontend brief; base main after PR #4.
+**Status:** Frontend implementation for review. Proposed workflow and fields do not establish approved buying policies.
+
+Implement /sell and a four-step /sell/submit flow for multiple raw/graded cards, edit/remove, optional temporary front/back photos, fictional contact information, final review and an explicit local-only completion. Discriminated seller models and pure validation remain separate from catalog/cart. Keep all draft data in page state; no storage, network transport, backend, external database or verification. Photo object URLs are released on replacement/removal/unmount. Clear uses an accessible confirmation dialog. Existing package versions and official branding are preserved.
+
+User explicitly directs that Shopify remains the planned management interface for products, images, collections and supported editable storefront content. Exact content editing scope and backend/IMS mapping are later discovery; no custom merchant dashboard or speculative integration endpoint.
+
+Interface limits of 50 entries, raw quantity 1-999, bounded text and 10 MB JPEG/PNG/WebP images are configurable proposals, not client policies. Accepted cards/conditions/companies, required fields/photos, offers, review timing, payments, shipping, privacy/consent and retention remain unconfirmed. No merchant receipt, offer value or tracking number is simulated. Validation/screenshots and future integration notes are in MILESTONE_3_REVIEW.md.
+
+Supersedes the pause on seller frontend routes. Does not authorize seller backend, Shopify, IMS, live transactions, authentication, QR, production deployment or merge.
+
 
 ### 2026-12-20 — Option C selected; Milestone 2 storefront development
 **Source:** User's Milestone 2 brief, reporting Dominick's selection on December 20, 2026.

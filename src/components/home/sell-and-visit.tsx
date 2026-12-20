@@ -1,5 +1,6 @@
 import { Arrow } from "@/components/ui/arrow";
 import { site } from "@/lib/site-config";
+import Link from "next/link";
 
 function LocationIcon() {
   return (
@@ -36,8 +37,8 @@ export function SellAndVisit() {
               Sell to <span>us.</span>
             </h2>
             <p>
-              Have cards to sell? We’re planning a place to share your
-              collection with Holo Market.
+              Have cards to sell? Explore the proposed submission interface for
+              individual cards and collections.
             </p>
           </div>
           <div className="seller-preview">
@@ -72,27 +73,14 @@ export function SellAndVisit() {
               />
             </svg>
             <p>Card submissions</p>
-            <span>Planned for the online store</span>
+            <span>Try the local frontend preview</span>
           </div>
           <div className="seller-information">
-            <details className="seller-details">
-              <summary>
-                Selling at Holo Market <span aria-hidden="true">+</span>
-              </summary>
-              <div>
-                <p>
-                  Card submissions are planned for the online store. Accepted
-                  cards, review criteria and offer details will be shared once
-                  confirmed.
-                </p>
-                <p>
-                  This preview is information only. Submissions and offers are
-                  not available yet.
-                </p>
-              </div>
-            </details>
+            <Link className="button seller-home-link" href="/sell">
+              Sell to Holo Market <Arrow />
+            </Link>
             <p className="seller-status">
-              Informational preview · No uploads or offers yet
+              Frontend demo · Nothing sent or offered
             </p>
           </div>
         </div>

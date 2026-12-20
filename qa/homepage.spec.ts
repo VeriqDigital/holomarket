@@ -50,8 +50,9 @@ test("homepage shopping paths, featured filters and seller information", async (
   await page.locator(".product-card").first().getByRole("link", { name: /^View product:/ }).click();
   await expect(page).toHaveURL(/\/shop\/sample-forest-box$/);
   await page.goto("/#sell");
-  await page.locator("#sell summary").click();
-  await expect(page.locator("#sell details")).toContainText("Submissions and offers are not available yet");
+  await page.locator("#sell").getByRole("link", { name: "Sell to Holo Market" }).click();
+  await expect(page).toHaveURL(/\/sell$/);
+  await expect(page.getByRole("link", { name: "Prepare a demo submission", exact: false }).first()).toBeVisible();
   for (const path of ["/docs/PROJECT.md", "/docs/references/grand-opening-flyer.webp", "/AGENTS.md", "/api/submit"]) expect((await page.request.get(path)).status()).toBe(404);
 });
 
@@ -73,7 +74,7 @@ test.describe("Mobile touch and keyboard navigation", () => {
     await page.screenshot({ path: "qa/artifacts/mobile-menu.png" });
     await page.keyboard.press("Escape"); await expect(dialog).not.toBeVisible(); await expect(trigger).toBeFocused();
     await trigger.tap(); await nav.getByRole("link", { name: "Sell your cards" }).tap();
-    await expect(dialog).not.toBeVisible(); await expect(page).toHaveURL(/\/#sell$/); await expect(page.locator("#sell")).toBeFocused();
+    await expect(dialog).not.toBeVisible(); await expect(page).toHaveURL(/\/sell$/); await expect(page.locator("h1")).toContainText("Holo Market.");
     expect(await page.evaluate(() => getComputedStyle(document.documentElement).scrollBehavior)).toBe("auto");
     expect(await page.locator(".button").first().evaluate(node => getComputedStyle(node).transitionDuration)).toBe("0s");
     await trigger.tap(); await nav.getByRole("link", { name: "Shop", exact: true }).tap();

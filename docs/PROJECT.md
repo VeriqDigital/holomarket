@@ -2,9 +2,11 @@
 
 Updated 2026-12-20. [CONFIRM] means unknown; proposed items require review, not public facts.
 
-**Current milestone: Milestone 2 — Storefront Development, exclusively on `feature/storefront` from updated `main` (`b037cd7`).** Dominick selected Alternative Design C on December 20, 2026. Design exploration is complete; Option C is the canonical visual foundation, with individual details open to refinement. Earlier A/B/C exploration decisions below and in their review documents remain historical records.
+**Current milestone: Milestone 3 - Seller Portal Frontend, exclusively on `feature/seller-portal` from latest `main` after PR #4 (`77f44d2`).** Milestone 2's mock storefront is merged into main. Option C remains the canonical foundation selected by Dominick on December 20, 2026. Preserve the storefront and cart; do not restart visual exploration.
 
-Scope: functional mock shop, three collection routes, product detail pages and local persistent cart. Preserve the selected homepage composition. Shopify, IMS, live stock, checkout/payments, authentication, seller backend, QR features and production deployment remain deferred. Approved product photography and the exact licensed brand typography remain outstanding. See [Milestone 2 review](MILESTONE_2_REVIEW.md).
+Scope: /sell landing page and /sell/submit frontend with multiple raw/graded entries, temporary local photos, contact fields, review and an explicit local-only completion. Proposed fields, interface limits and review steps are not confirmed buying policies. No seller data is transmitted or persisted. Shopify, IMS, authentication, storage/backend, real offers, payments/checkout, QR and deployment remain deferred. See [Milestone 3 review](MILESTONE_3_REVIEW.md). Approved product photography and exact licensed typography remain outstanding. Historical exploration and Milestone 2 records remain intact.
+
+Shopify remains the planned management interface for products, images, collections and supported editable storefront content. The exact editable content scope and Shopify/IMS integration contracts require later confirmation; no custom merchant dashboard is introduced.
 
 ## 1. Project Identity
 
@@ -15,7 +17,7 @@ Scope: functional mock shop, three collection routes, product detail pages and l
 | Client contact | Dominick |
 | Veriq contact | Mick Enev |
 | Type | New custom e-commerce storefront with future seller intake |
-| Stage | Milestone 2 mock storefront; selected Option C foundation |
+| Stage | Milestone 3 seller frontend preview; Option C and mock shopping preserved |
 | Production domain | holomarket.co (intended; DNS/hosting not confirmed) |
 
 The site should present Holo Market's distinctive cards-and-collectibles identity, help visitors discover and eventually buy inventory online, support the physical Lisle store, and eventually accept cards for sale. Build the design independently of commerce infrastructure; approve the visual experience before implementing the integrations.
@@ -25,6 +27,7 @@ The site should present Holo Market's distinctive cards-and-collectibles identit
 - Primary: make collectible shopping intuitive and visually distinctive; eventual purchase through Shopify-managed checkout.
 - Secondary: drive card-selling inquiries, communicate the store location/opening event, and establish a recognizable brand.
 - Historical first milestone conversion: “Shop Cards” scrolls to a functional homepage preview of the catalog/featured products. “Sell Your Cards” leads to an informative preview section, not a live submission.
+- Milestone 3 conversion: prepare and review a fictional seller submission locally; no actual receipt or offer.
 - Milestone 2 conversions: browse/search/filter, open product details, add to a local demo cart; no checkout.
 - Eventual production conversions: browse product details, add to cart, checkout, submit card details, view store information.
 - Success: a visitor immediately understands what Holo Market offers and how to browse or sell, with coherent branding on every viewport.
@@ -40,7 +43,7 @@ Physical location: 5401 Patton Dr, Suite 106, Lisle, IL 60532, USA (client flyer
 
 ## 5. Scope
 
-### Information architecture (mock shopping routes implemented in Milestone 2)
+### Information architecture (shopping in Milestone 2, seller frontend in Milestone 3)
 
 | Page | Route | Purpose | Status |
 |---|---|---|---|
@@ -48,8 +51,8 @@ Physical location: 5401 Patton Dr, Suite 106, Lisle, IL 60532, USA (client flyer
 | Shop | /shop | Browse, search, filter, sort | Implemented in Milestone 2 |
 | Product detail | /shop/[handle] | Images, price, condition/grade, availability | Implemented in Milestone 2 |
 | Collections | /collections/[handle] | Category browsing | Implemented: sealed, singles, graded; production taxonomy pending |
-| Sell | /sell | Explain seller pathway | Later |
-| Submit card | /sell/submit | Card details/condition/cert intake | Later, workflow pending |
+| Sell | /sell | Proposed workflow and preview entry point | Implemented in Milestone 3; no buying-policy approval implied |
+| Submit card | /sell/submit | Multi-card local preparation and review | Implemented in Milestone 3; temporary page state only |
 | Cart | /cart | Items, quantity, subtotal | Implemented in Milestone 2 |
 | About | /about | Confirmed brand story | Later |
 | Contact/visit | /contact | Location, approved contact details | Later |
@@ -133,9 +136,10 @@ Integration (non-blocking now): Shopify store access, IMS name and sync behavior
 | Starter docs and references | Prepared |
 | Foundation/design system/homepage with mock data | Complete; Option C selected December 20, 2026 |
 | Internal responsive QA and client design review | Exploration complete; Option C canonical, details may be refined |
-| Milestone 2 mock shopping pages and local cart | Implemented; see MILESTONE_2_REVIEW.md for validation and review limits |
+| Milestone 2 mock shopping pages and local cart | Merged via PR #4; see MILESTONE_2_REVIEW.md |
+| Milestone 3 seller portal frontend | Implemented for review; see MILESTONE_3_REVIEW.md |
 | Shopify integration and real catalog | Deferred |
-| Seller portal / IMS / QR discovery and implementation | Deferred |
+| Seller backend / IMS / QR discovery and implementation | Deferred |
 | Confirm content, policies, SEO, checkout and security | Pending |
 | Production approval / launch | Pending |
 
