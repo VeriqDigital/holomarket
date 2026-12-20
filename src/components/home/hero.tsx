@@ -1,3 +1,4 @@
+import Link from "next/link";
 import Image from "next/image";
 import { Arrow } from "@/components/ui/arrow";
 import { listProducts } from "@/lib/catalog/mock";
@@ -12,7 +13,7 @@ export function Hero() {
           <h1 id="hero-heading">Sealed booster<br /><span>boxes.</span></h1>
           <p className="hero-category">Pokémon cards & collectibles</p>
           <p className="hero-description">A fresh pack. A new possibility. Discover the next addition to your collection at Holo Market.</p>
-          <a className="button button-primary" href="#catalog">Shop Cards <Arrow /></a>
+          <Link className="button button-primary" href="/shop">Shop Cards <Arrow /></Link>
         </div>
         <figure className="hero-art">
           <span className="hero-art-rule" aria-hidden="true" />

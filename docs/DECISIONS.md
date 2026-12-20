@@ -4,13 +4,22 @@ Keep current approved state in PROJECT, BRAND, CONTENT and SEO. Add newer entrie
 
 ## Current Priority
 
-Create Alternative Design C exclusively on InitialBuildC, branched from InitialBuildB. The client's storefront concept now leads visual composition and retail density on this branch. Preserve architecture, dependencies, local catalog, official identity, accessibility and repository hygiene. A/B remain separate alternatives, not overwritten or merged.
-Waiting on: exact flyer font/license, actual products/photos, opening year/deadline confirmation, client design approval.
-Do not work on yet: live Shopify/IMS, authentication, checkout, payment, data collection, seller offer automation, QR implementation, deployment.
-
-Milestone 1 is now implemented for review. See MILESTONE_1_REVIEW.md. Further routes/integrations remain paused until storefront feedback.
+Complete Milestone 2 on `feature/storefront`, based on updated `main` with selected Option C. Dominick selected C December 20, 2026; exploration is complete and C is canonical. Preserve its homepage composition and extend the same system into the mock shopping experience.
+Waiting on: exact flyer font/license, approved product photography, real catalog/taxonomy, opening year/deadline and production policies.
+Deferred: Shopify/IMS, authentication, checkout/payment, seller backend, automated offers, QR, merge and deployment.
 
 ## Decision Log
+
+### 2026-12-20 — Option C selected; Milestone 2 storefront development
+**Source:** User's Milestone 2 brief, reporting Dominick's selection on December 20, 2026.
+**Status:** Canonical visual direction approved; individual details remain subject to refinement. Mock storefront implemented for review.
+
+Decision: complete design exploration and use C throughout /shop, three collection pages, product details and /cart. Work only on feature/storefront from main at b037cd7. Preserve the homepage composition, official logo, framework/dependency versions, private reference assets and preview noindex. Historical A/B/C exploration records remain intact.
+
+Implementation: 21 typed fictional fixtures; discriminated product attributes; shared server-rendered GET catalog filtering/search/sorting with shareable URL state; native mobile filter disclosure; reusable cards; local cart isolated behind pure operations and a small React store. Cart persists only IDs/quantities, revalidates against current mock inventory, calculates integer USD cents, handles invalid/unavailable storage and synchronizes tabs. No checkout, shipping/tax calculation, policies or fake purchase state. Header search/cart/collections work across routes; seller/store anchors stay accessible.
+
+Supersedes: comparison-only status and pause on mock routes. Does not authorize Shopify, IMS, live transactions, authentication, seller intake, QR, merge or deployment. Exact licensed font and approved product photos remain outstanding. Validation, screenshot evidence and Shopify replacement notes: MILESTONE_2_REVIEW.md.
+
 
 ### 2026-12-18 — Alternative C follows the original storefront concept
 **Source:** User-supplied “Holo Market — Alternative Design C” brief and storefront reference.

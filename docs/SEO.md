@@ -34,7 +34,7 @@ Proposed titles/descriptions; must reflect actual page functionality when launch
 | About | /about | Brand | About Holo Market | About Holo Market | Approved story |
 | Contact | /contact | Location | Visit Holo Market | Visit Holo Market in Lisle, IL | Verified address, contact and hours |
 
-Preview PR implements home metadata only. Do not emit sitemap URLs for planned/unbuilt or mock-only pages.
+Milestone 2 implements descriptive demo titles and descriptions for /shop, all three /collections/[handle] routes, /shop/[handle] and /cart. All inherit noindex,nofollow metadata and X-Robots-Tag protection. Unknown collection/product handles return not-found pages. Do not emit sitemap URLs or Product/Offer structured data for fictional merchandise. Production canonicals, metadataBase, approved social imagery and indexing remain deferred.
 
 ## 5. Catalog / Service Landing Pages
 
@@ -89,3 +89,9 @@ Approved local contact/hours, actual inventory and product photography, accurate
 - [ ] Verified internal links, images and accessible mobile layouts
 - [ ] Contact/location consistent; event current; no fake markets
 - [ ] Search Console/analytics if authorized; client launch sign-off
+
+## Milestone 2 → production SEO requirements
+
+Option C was selected December 20, 2026; exploration is complete. Preview browsing state uses GET search parameters for shared links and browser history. No sitemap or commerce schema is generated. Noindex is not access control; hosting-level preview protection requires deployment configuration and remains outside this milestone.
+
+After Shopify integration, replace every fictional fixture/price/availability with authoritative product and variant data; add unique descriptions and approved photography. Confirm canonical origin, collection taxonomy and filtered URL canonical/noindex strategy; decide pagination before a large catalog. Add verified Product/Offer and breadcrumb data only against real synchronized inventory. Confirm social images, policies/NAP, indexing and sitemap/robots behavior in production review. Cart stays noindex; never enable preview indexing as part of adapter work.

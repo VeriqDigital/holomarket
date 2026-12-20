@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { navigation } from "@/lib/site-config";
@@ -27,7 +28,7 @@ export function MobileMenu() {
   function followSection(href: string) {
     setOpen(false);
     // Move focus with the anchor so keyboard users continue at their destination.
-    requestAnimationFrame(() => { document.querySelector<HTMLElement>(href)?.focus({ preventScroll: true }); });
+    if (href.startsWith("/#") && window.location.pathname === "/") requestAnimationFrame(() => { document.getElementById(href.slice(2))?.focus({ preventScroll: true }); });
   }
 
   function containFocus(event: KeyboardEvent<HTMLDialogElement>) {
@@ -41,10 +42,10 @@ export function MobileMenu() {
   }
 
   return <div className="mobile-menu">
-    <button className="menu-trigger" type="button" ref={trigger} aria-expanded={open} aria-controls="mobile-navigation" aria-haspopup="dialog" onClick={() => setOpen(true)}><span>Menu</span><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24"><path d="M3 7h18M3 16h18" fill="none" stroke="currentColor" strokeWidth="2" /></svg></button>
+    <button className="menu-trigger" type="button" aria-label="Menu" ref={trigger} aria-expanded={open} aria-controls="mobile-navigation" aria-haspopup="dialog" onClick={() => setOpen(true)}><span>Menu</span><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24"><path d="M3 7h18M3 16h18" fill="none" stroke="currentColor" strokeWidth="2" /></svg></button>
     <dialog id="mobile-navigation" ref={dialog} className="menu-dialog" aria-labelledby="menu-title" onKeyDown={containFocus} onCancel={(event) => { event.preventDefault(); setOpen(false); }} onClick={(event) => { if (event.target === event.currentTarget) setOpen(false); }}>
       <div className="menu-content"><div className="menu-top"><p id="menu-title" className="eyebrow">Explore Holo Market</p><button type="button" className="menu-close" onClick={() => setOpen(false)}>Close <span aria-hidden="true">×</span></button></div>
-        <nav aria-label="Mobile navigation">{navigation.map((item, index) => <a key={item.href} href={item.href} ref={index === 0 ? firstLink : undefined} onClick={() => followSection(item.href)}>{item.label}<span aria-hidden="true">↗</span></a>)}</nav><p className="menu-note">Cards & collectibles · Lisle, Illinois</p>
+        <nav aria-label="Mobile navigation">{navigation.map((item, index) => <Link key={item.href} href={item.href} ref={index === 0 ? firstLink : undefined} onClick={() => followSection(item.href)}>{item.label}<span aria-hidden="true">↗</span></Link>)}</nav><p className="menu-note">Cards & collectibles · Lisle, Illinois</p>
       </div>
     </dialog>
   </div>;

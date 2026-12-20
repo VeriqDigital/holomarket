@@ -1,24 +1,30 @@
-# Holo Market — homepage design preview
+# Holo Market — Milestone 2 mock storefront
 
-**Alternative Design C — `InitialBuildC`.** A separate, predominantly dark storefront interpretation of the client's original concept: featured-product hero, diagonal green graphics, category panels, four-column desktop retail grid and compact seller/store/footer. This branch starts from `InitialBuildB` and is for comparison, not an approved replacement for Options A/B. Official branding, local mock catalog and accessibility remain intact. Online sales/submissions are not live; no credentials required. See [Design C review](docs/ALTERNATIVE_DESIGN_C.md).
+Dominick selected Alternative Design C on **December 20, 2026**. Design exploration is complete; C is the canonical foundation, with details open to refinement. Work is isolated to `feature/storefront`, based on updated `main` at `b037cd7`. No merge or deployment is included.
+
+The preview supports `/shop`, `/collections/sealed`, `/collections/singles`, `/collections/graded`, `/shop/[handle]` and `/cart`. The homepage retains Option C's composition, with shopping links connected to the new routes. Seller and store information remain at `/#sell` and `/#visit`.
+
+All 21 products, sets/card numbers, prices, stock, conditions and grades are fictional. Original illustrations explicitly mark photography as pending. **Checkout is unavailable.** No payment information, shipping/tax calculation, orders, Shopify, IMS, authentication or seller backend is implemented.
 
 ## Run locally
 
-Use Node.js **22.18+** (Node 24 LTS recommended) and npm. Validated with Node 24.20.0 / npm 11.19.0 on Windows.
+Use Node.js **22.18+** and npm. Existing dependencies and lockfile are unchanged.
 
 ```sh
 npm ci
 npm run dev
 ```
 
-Open http://localhost:3000. For a production preview:
+Open http://localhost:3000. Production preview:
 
 ```sh
 npm run build
 npm start
 ```
 
-## Checks
+On Windows PowerShell systems that block `npm.ps1`, use `npm.cmd` for these commands.
+
+## Validation
 
 ```sh
 npm run lint
@@ -28,36 +34,30 @@ npm run build
 npm run test:e2e
 ```
 
-Browser QA uses installed Google Chrome (`channel: "chrome"`), headless. Install Chrome if unavailable. The e2e runner starts and stops the production server on port 3000, which must be free; build first. Screenshots are saved under `qa/artifacts/` and ignored by Git. Browser tests cover 320, 375, 768, 1024, 1440 and 1920px, container/grid density, filtering/reset, sample/seller disclosures, links, private references, image loading, menu keyboard focus/Escape, reduced motion and axe WCAG A/AA checks. Automated checks are not a complete accessibility audit or coverage of Safari/Firefox.
+The browser runner owns a production preview on port 3000, which must be free. Build before browser QA. Playwright uses installed Google Chrome (`channel: "chrome"`), with axe A/AA checks. It covers 320, 375, 768, 1024, 1440 and 1920px; routes/metadata/noindex, assets/overflow, keyboard/touch menu, mobile filters, URL state/history, product routing, cart operations/persistence/inventory and blocked storage.
 
-## Installed stack and boundaries
+Full-page screenshots are generated at `qa/artifacts/{home,shop,sealed,singles,graded,product,single,slab,cart}-{width}.png`, with menu/filter/empty states alongside. Artifacts are local and ignored by Git. See [Milestone 2 review](docs/MILESTONE_2_REVIEW.md) for exact results, screenshot links and manual verification limits.
 
-- Next.js 16.5.3 App Router, React/React DOM 19.3.1, TypeScript 5.9.3 in strict mode.
-- Tailwind CSS / PostCSS 4.3.5, semantic CSS tokens in `src/app/globals.css`.
-- ESLint 9.39.5 with matching Next config; Playwright 1.66.1 / axe for development QA. The selected Next config currently uses ESLint 9; npm reports its upstream deprecation. No install vulnerabilities were reported.
-- Self-hosted Fontsource Lilita One and Barlow Semi Condensed 5.3.1 (SIL Open Font License). Exact flyer font remains unconfirmed. Font/license files live in the installed Fontsource packages; font build needs no Google Fonts connection.
-- npm is the sole package manager; `package-lock.json` pins the installed dependency graph.
+## Implementation boundaries
 
-Server components render the layout/hero/seller/location/footer. Only the mobile menu and catalog interaction are client islands. Native modal dialog plus explicit keyboard wrapping, Escape dismissal, scroll lock, focus restoration and destination focus support the mobile menu. Seller details use native `<details>`.
+- Next.js 16.5.3 App Router, React 19, strict TypeScript, Tailwind 4 and semantic CSS tokens. No package upgrade or new dependency.
+- Server components render routes and catalog results. Shared `CatalogBrowser` uses GET URL parameters: `q`, `category`, `min`, `max`, `available`, `condition`, `company`, `grade`, `sort`. Filters apply together; category-specific filters appear after applying the category. Collection routes lock the category. Native mobile disclosure provides keyboard-accessible filters without a modal.
+- `src/lib/catalog/model.ts` defines discriminated sealed/single/graded products. `mock.ts` is the local data-access boundary (list/lookup/collection descriptions and formatting); `query.ts` normalizes state and implements search/filter/sort. Stable original six IDs, handles and art paths are preserved within 21 fixtures.
+- `src/lib/cart/model.ts` owns pure normalization, quantities, versioned serialization and integer-cent totals. `CartProvider` contains the replaceable local storage/subscription implementation. Only product IDs and quantities persist under `holo-market-demo-cart-v1`; current catalog prices and stock take precedence. Invalid or removed items are discarded and excess quantities capped. Tabs synchronize storage changes; blocked storage falls back to memory with an explicit warning. No personal information is stored.
+- Later Shopify work must map real products/variants into the application model and replace the local cart provider with authoritative Shopify cart operations. This milestone makes no assumptions about API versions or IMS mappings. See the review's replacement notes.
 
-`src/lib/catalog/model.ts` defines the small read-only catalog model; `mock.ts` provides six fictional items, category helpers and USD formatting from integer cents. Components consume that model, ready for a later adapter. There is no Shopify/IMS mapping or integration. `public/catalog/` illustrations are original neutral merchandise-format placeholders, reproducible with `node scripts/create-sample-art.mjs`; they say “Photo pending” and contain no franchise art, real card names or certification numbers. Existing fixture IDs/handles/art paths are preserved. Approved Pokémon product photographs have not been supplied and are required before a realistic merchandising review.
+`src/lib/site-config/index.ts` centralizes the confirmed address and opening event; disabling `site.event.enabled` removes both event placements. The opening year and recurring hours are unconfirmed. No policy, phone, email or social links are invented.
 
-`src/lib/site-config/index.ts` centralizes confirmed address/event facts and draft copy. Set `site.event.enabled` to `false` to remove both the announcement and event poster. No event year or recurring hours are assumed. All internal links target rendered homepage sections; Google Maps directions is the only outbound user link.
+## Preview and brand protection
 
-Preview metadata and `X-Robots-Tag` both specify `noindex, nofollow`. There is no production canonical, sitemap, commerce schema, analytics, data collection, cart, checkout, authentication, API endpoint or deployment configuration. Noindex is not access control; keep any future shared preview protected.
+All routes retain `noindex,nofollow` metadata and `X-Robots-Tag` headers. No production canonical, sitemap, commerce schema, analytics, API endpoints or deployment configuration is added. Noindex is not access control; shared preview protection is a hosting decision outside this milestone.
 
-## Instructions, documents and assets
+The official `public/brand/HoloMarketLogo.webp` is unchanged. Lilita One and Barlow Semi Condensed are existing self-hosted OFL provisional fonts; the exact licensed flyer typography and approved Pokémon product/store photography remain outstanding. `public/catalog/` contains original format placeholders, reproducible with `node scripts/create-sample-art.mjs`. References stay private under `docs/references/`; no art is scraped or extracted from them.
 
-Root `AGENTS.md` is the complete original readable Veriq Markdown, restored byte-for-byte from the user-supplied `Holo_Market_Codex_Starter.zip`. Future sessions should read it, then `docs/PROJECT.md`, `BRAND.md`, `CONTENT.md`, `SEO.md` and `DECISIONS.md`. `docs/INITIAL_CODEX_PROMPT.md` records the initial milestone; the user's current task takes precedence over that historical task.
+Root `AGENTS.md` remains the verified readable original. Existing `agentRules: false` and `experimental.agentUpgrade: false` prevent Next's managed instruction writes. The original starter recovery is documented in [STARTER_PACK_AUDIT.md](docs/STARTER_PACK_AUDIT.md).
 
-Next.js 16.5.3 was observed automatically rewriting AGENTS.md during development startup. `agentRules: false` and `experimental.agentUpgrade: false` in `next.config.ts` prevent those managed-block writes, keeping the verified original intact across future sessions. Framework versions are unchanged.
+## Review handoff
 
-The ZIP verified the correctly named working copies before nine redundant/misnamed files were removed. Existing implementation additions to project documents were preserved. See [starter audit](docs/STARTER_PACK_AUDIT.md) for provenance, verification and the old-to-canonical path mapping.
+Read [PROJECT](docs/PROJECT.md), [BRAND](docs/BRAND.md), [CONTENT](docs/CONTENT.md), [SEO](docs/SEO.md), [DECISIONS](docs/DECISIONS.md) and [Milestone 2 review](docs/MILESTONE_2_REVIEW.md). Earlier A/B/C and Milestone 1 reviews retain exploration history; their earlier pause on mock routes is superseded by the December 20 selection and Milestone 2 brief.
 
-The sole official logo is `public/brand/HoloMarketLogo.webp`, byte-identical to the ZIP original. Its graphic, colors, proportions and transparency are unchanged; layout crops only surrounding clear space. The flyer, magazine and storefront reference remain in `docs/references/`, outside public. Neither docs nor reference art are served by the app. Font licenses are retained at `public/fonts/*-OFL.txt`.
-
-## Review before continuing
-
-Review typography/palette, headline, placeholder-art direction, category names, homepage hierarchy and mobile layout. Confirm the exact licensed flyer font, real product/store photography, actual catalog, opening year and launch deadline. Contact details, regular hours, social links, policy text and seller criteria remain unconfirmed and omitted.
-
-See [Alternative C](docs/ALTERNATIVE_DESIGN_C.md) for the current design, `docs/DECISIONS.md` for branch-specific decisions, and the refinement/milestone reviews for A/B history. No integration, extra route, deployment or merge is included. Stop at the homepage comparison before further scope.
+Outstanding: approved real catalog/photos, exact font/license, production taxonomy, opening year/event details, policies, hours/contact details, Shopify/IMS discovery and launch approval. Stop after Milestone 2; no merge or deployment.

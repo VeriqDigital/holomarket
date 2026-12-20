@@ -1,18 +1,56 @@
-import type { CatalogFilter, Product } from "./model.ts";
+import { conditions, gradingCompanies, type CatalogFilter, type Category, type Product } from "./model.ts";
 
-export const products: readonly Product[] = [
-  { id: "demo-forest-box", handle: "sample-forest-box", title: "Sealed booster box · Sample", category: "sealed", image: "/catalog/forest-box.svg", imageAlt: "Booster display box placeholder marked photo pending; not a real product", priceCents: 12500, currency: "USD", availability: "Sample available" },
-  { id: "demo-orbit-single", handle: "sample-orbit-single", title: "Single card · Sample A", category: "singles", image: "/catalog/orbit-single.svg", imageAlt: "Sleeved single card placeholder with an empty photo area", priceCents: 1800, currency: "USD", condition: "Near mint", availability: "Sample available" },
-  { id: "demo-lunar-slab", handle: "sample-lunar-slab", title: "Graded card · Sample A", category: "graded", image: "/catalog/lunar-slab.svg", imageAlt: "Graded card placeholder marked photo pending and no certification", priceCents: 8500, currency: "USD", grading: { label: "Illustrative grade", grade: "9" }, availability: "Sample available" },
-  { id: "demo-moss-pack", handle: "sample-moss-pack", title: "Sealed booster pack · Sample", category: "sealed", image: "/catalog/moss-pack.svg", imageAlt: "Foil booster pack placeholder marked photo pending; not a real product", priceCents: 600, currency: "USD", availability: "Sample available" },
-  { id: "demo-tidal-single", handle: "sample-tidal-single", title: "Single card · Sample B", category: "singles", image: "/catalog/tidal-single.svg", imageAlt: "Alternate sleeved single card placeholder with an empty photo area", priceCents: 1250, currency: "USD", condition: "Lightly played", availability: "Sample unavailable" },
-  { id: "demo-solar-slab", handle: "sample-solar-slab", title: "Graded card · Sample B", category: "graded", image: "/catalog/solar-slab.svg", imageAlt: "Alternate graded card placeholder without certification or franchise artwork", priceCents: 11000, currency: "USD", grading: { label: "Illustrative grade", grade: "10" }, availability: "Sample available" },
-];
+// Fictional merchandise, sets, attributes, prices and stock. No real Pokémon artwork.
+const seeds = [
+  ["forest-box", "Sealed booster box · Sample", "sealed", 12500, 5],
+  ["orbit-single", "Single card · Sample A", "singles", 1800, 1],
+  ["lunar-slab", "Graded card · Sample A", "graded", 8500, 1],
+  ["moss-pack", "Sealed booster pack · Sample", "sealed", 600, 12],
+  ["tidal-single", "Single card · Sample B", "singles", 1250, 0],
+  ["solar-slab", "Graded card · Sample B", "graded", 11000, 1],
+  ["grove-box", "Collection box · Sample Grove", "sealed", 4599, 4],
+  ["fern-pack", "Booster pack · Sample Fern", "sealed", 550, 8],
+  ["canopy-box", "Booster box · Sample Canopy", "sealed", 13900, 0],
+  ["meadow-box", "Collection box · Sample Meadow", "sealed", 3200, 3],
+  ["cedar-pack", "Booster pack · Sample Cedar", "sealed", 725, 16],
+  ["brook-single", "Single card · Sample Brook", "singles", 450, 1],
+  ["fern-single", "Single card · Sample Fern", "singles", 2799, 1],
+  ["grove-single", "Single card · Sample Grove", "singles", 950, 1],
+  ["cedar-single", "Single card · Sample Cedar", "singles", 3250, 1],
+  ["canopy-single", "Single card · Sample Canopy", "singles", 150, 0],
+  ["brook-slab", "Graded card · Sample Brook", "graded", 6500, 1],
+  ["fern-slab", "Graded card · Sample Fern", "graded", 15500, 1],
+  ["grove-slab", "Graded card · Sample Grove", "graded", 7200, 0],
+  ["cedar-slab", "Graded card · Sample Cedar", "graded", 9900, 1],
+  ["canopy-slab", "Graded card · Sample Canopy", "graded", 21000, 1],
+] as const;
+
+export const products: readonly Product[] = seeds.map(([key, title, category, priceCents, quantity], i): Product => {
+  const art = i < 6 ? key : category === "sealed" ? (key.endsWith("pack") ? "moss-pack" : "forest-box") : category === "singles" ? "orbit-single" : "lunar-slab";
+  const base = {
+    id: `demo-${key}`, handle: `sample-${key}`, title, category, collection: category,
+    image: `/catalog/${art}.svg`, imageAlt: `${title}: original illustrated placeholder marked photo pending; not a real product`,
+    description: `A fictional ${category === "sealed" ? "sealed product" : category === "singles" ? "individual card" : "graded card"} for exploring the Holo Market storefront. The illustration, set, price, stock and product details are demonstration data. Approved product photography and actual catalog information are pending.`,
+    priceCents, currency: "USD" as const, quantity,
+    availability: quantity > 0 ? "Sample available" as const : "Sample unavailable" as const,
+    set: `Sample ${["Forest", "Orbit", "Lunar"][i % 3]} set`,
+    language: i % 4 === 3 ? "Japanese" as const : "English" as const,
+  };
+  if (category === "sealed") return { ...base, category, format: key.endsWith("pack") ? "Booster pack" : [6, 9].includes(i) ? "Collection box" : "Booster box", packCount: key.endsWith("pack") ? 1 : [6, 9].includes(i) ? 4 : 36 };
+  if (category === "singles") return { ...base, category, condition: i === 1 ? "Near mint" : i === 4 ? "Lightly played" : conditions[i % 3], cardNumber: `${String(i + 1).padStart(3, "0")}/200`, finish: i % 2 ? "Holo" : "Reverse holo" };
+  return { ...base, category, cardNumber: `${String(i + 1).padStart(3, "0")}/200`, grading: { label: "Illustrative grade", company: gradingCompanies[i % 3], grade: i === 2 ? "9" : i === 5 ? "10" : ["8", "9", "10"][i % 3] } };
+});
 
 export function listProducts(filter: CatalogFilter = "all"): readonly Product[] {
-  return filter === "all" ? products : products.filter((product) => product.category === filter);
+  return filter === "all" ? products : products.filter(product => product.category === filter);
 }
-
+export function getProduct(handle: string): Product | undefined { return products.find(product => product.handle === handle); }
+export function getProductById(id: string): Product | undefined { return products.find(product => product.id === id); }
 export function formatPrice(product: Pick<Product, "priceCents" | "currency">): string {
   return new Intl.NumberFormat("en-US", { style: "currency", currency: product.currency }).format(product.priceCents / 100);
 }
+export const collections: Record<Category, { title: string; description: string }> = {
+  sealed: { title: "Sealed products", description: "Explore sample booster boxes, packs and collection boxes. Find a format, compare prices and try the mock cart." },
+  singles: { title: "Singles", description: "Find a sample binder favorite. Browse individual cards by condition, language and set in this demonstration collection." },
+  graded: { title: "Graded slabs", description: "Explore sample cards in protective slabs. Compare illustrative grading companies and grades; no real certifications are represented." },
+};
