@@ -12,8 +12,31 @@ import { CartProvider } from "@/components/cart/cart-provider";
 export const metadata: Metadata = {
   title: "Holo Market — Cards & Collectibles in Lisle, IL | Storefront Preview",
   description: site.description,
-  robots: { index: false, follow: false, googleBot: { index: false, follow: false } },
+  robots: {
+    index: false,
+    follow: false,
+    googleBot: { index: false, follow: false },
+  },
 };
-export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <html lang="en"><body><CartProvider><div id="top"><a className="skip-link" href="#main">Skip to content</a><Header /><main id="main" tabIndex={-1}>{children}</main><Footer /></div></CartProvider></body></html>;
+export default function RootLayout({
+  children,
+}: Readonly<{ children: React.ReactNode }>) {
+  return (
+    <html lang="en">
+      <body>
+        <CartProvider>
+          <div id="top">
+            <a className="skip-link" href="#main">
+              Skip to content
+            </a>
+            <Header />
+            <main id="main" tabIndex={-1}>
+              {children}
+            </main>
+            <Footer />
+          </div>
+        </CartProvider>
+      </body>
+    </html>
+  );
 }
