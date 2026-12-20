@@ -2,6 +2,8 @@
 
 Updated 2026-12-18. [CONFIRM] means unknown; proposed items require review, not public facts.
 
+**Current branch: Alternative Design C (`InitialBuildC`).** This is a separate homepage comparison built from `InitialBuildB`, with the original storefront concept driving a predominantly dark retail composition, featured-product hero, category panels, dense retail grid and compact seller/store/footer. It does not replace or modify Options A/B. Current user direction supersedes earlier visual proposals below on this branch; confirmed business facts and deferred integrations remain unchanged. See ALTERNATIVE_DESIGN_C.md for the scope, validation and asset requirements.
+
 ## 1. Project Identity
 
 | Field | Value |
@@ -54,7 +56,7 @@ Physical location: 5401 Patton Dr, Suite 106, Lisle, IL 60532, USA (client flyer
 
 1. Compact opening announcement (date-specific, removable; see CONTENT).
 2. Brand header: logo, shopping/sell navigation, responsive menu.
-3. Editorial hero: clear offer, product-led composition, one dominant shopping CTA.
+3. Featured-product showcase on Option C: merchandise at right, headline/copy and one dominant shopping CTA at left. A/B retain their separate editorial heroes.
 4. Browse by category (sealed, singles, graded slabs as proposed categories).
 5. Featured products, sample-only fixtures with readable product and condition/grade fields.
 6. Sell your cards feature, clearly preview-only.
@@ -126,8 +128,8 @@ Integration (non-blocking now): Shopify store access, IMS name and sync behavior
 |---|---|
 | Contract and initial payment | Complete (user confirmed) |
 | Starter docs and references | Prepared |
-| Foundation/design system/homepage with mock data | Next |
-| Internal responsive QA and client design review | Pending |
+| Foundation/design system/homepage with mock data | Implemented; focused design refinement ready for review |
+| Internal responsive QA and client design review | Automated QA complete; client review pending |
 | Remaining mock shopping pages and approval | Pending |
 | Shopify integration and real catalog | Deferred |
 | Seller portal / IMS / QR discovery and implementation | Deferred |

@@ -2,6 +2,10 @@
 
 The visual and verbal source of truth; exact font and palette are provisional until approved.
 
+**Option C branch direction (`InitialBuildC`):** the client's storefront concept is now the primary layout/composition/merchandising reference under the current task. Use dark charcoal/forest surfaces, a wider retail container, diagonal green treatments, thin borders and restrained gradients/glow. Preserve the official logo and rounded flyer-inspired provisional type. Category panels, four-column desktop products, horizontal seller feature and compact store/footer replace the large paper/editorial layouts on this branch only. This is an alternative for comparison, not approved replacement branding. Approved Pokémon product photography is still unavailable; retain labeled placeholders. See ALTERNATIVE_DESIGN_C.md. Earlier A/B direction below remains historical context where it conflicts.
+
+Current design refinement: the canonical official image is `public/brand/HoloMarketLogo.webp`, verified byte-for-byte against the original starter ZIP. The redundant `(1)` copy was removed after verification. Self-hosted Fontsource Lilita One and Barlow Semi Condensed (SIL OFL) remain provisional. Uppercase rounded cover headlines, white outlines/dark offset shadows, bold editorial rules and restrained print dots more closely interpret the flyer/magazine. Green/mint/charcoal/paper colors and the existing section hierarchy are retained. Generic booster boxes, foil packs, sleeved singles and slabs are explicitly labeled illustrated placeholders with “Photo pending”; approved Pokémon product photography is still required. No reference crops, competitor assets or unlicensed franchise artwork are public. See DESIGN_REFINEMENT_REVIEW and DECISIONS for the current review; the original milestone record is historical.
+
 ## 1. Brand Snapshot
 
 **Name:** Holo Market. **Descriptor:** Cards & Collectibles (logo). Official tagline: [CONFIRM].
@@ -20,12 +24,12 @@ Working palette based on visual inspection, not an approved brand specification:
 |---|---|---|---|
 | Primary | holo-green | #309173 | Brand accent, editorial bars |
 | Strong green | holo-green-dark | #176449 | Accessible CTA with white text, verify contrast |
-| Background | ink | #121815 | Dark editorial areas |
-| Surface | charcoal | #202824 | Header, tiles, panels |
-| Paper | paper | #FAFAF8 | Magazine-inspired light areas |
-| Accent | mint | #85C9A8 | Links/highlights on dark |
-| Muted | muted | #B9C5BD | Supporting copy on dark |
-| Border | rule | #53645B | Dividers; test contrast |
+| Background | ink | #101813 | Option C storefront background |
+| Surface | charcoal | #1D2821 | Dark retail panels |
+| Foreground | paper | #F3F7F1 | Readable light text on dark |
+| Accent | mint | #94D7B0 | Links/highlights and button surfaces |
+| Muted | muted | #BFCEC2 | Supporting copy on dark |
+| Border | rule | #405A49 | Thin retail-panel dividers |
 
 Keep text legible, especially small green/white pairs. Use ink text on light paper and white on strong green when contrast passes; verify all states. Do not imply color samples are exact approved values. Avoid gratuitous neon, blue/purple SaaS gradients or unrelated red/yellow borrowed from the magazine reference.
 
@@ -74,7 +78,7 @@ Collector-friendly, direct, energetic, concise; natural terminology: singles, gr
 
 ## 11. Design References
 
-Authority order: current user direction → official logo and flyer (brand) → storefront concept (functional hierarchy) → vintage Japanese automotive magazine (composition and editorial character) → external examples (shopping UX inspiration). Do not copy exact layouts, assets, trade dress, language, product photos or proprietary interfaces.
+On InitialBuildC, the current task makes the storefront concept primary for layout, composition, color distribution and merchandising. The official logo remains authoritative for identity and the flyer for typography/color/personality; the magazine and external shopping examples are secondary. Confirmed business facts always take precedence over examples in a mockup. This branch-specific order supersedes the earlier A/B visual hierarchy. Do not copy exact layouts, assets, trade dress, language, product photos or proprietary interfaces.
 
 Client-provided URLs (preferences for specific features not yet confirmed; inspection is a Codex discovery step if access is available):
 - https://www.centralcollectables.cc/ — look for shopping/navigation ideas; access previously unavailable.
