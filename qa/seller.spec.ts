@@ -181,6 +181,54 @@ test("image selection validates types/sizes, handles replacements/removal and re
   await verifyPrivacy();
 });
 
+test("corrupt photo replacement clears the previous file error before loading and revokes object URLs", async ({ page }) => {
+  const verifyPrivacy = await watchPrivacy(page);
+  await page.goto("/sell/submit");
+  await page.getByRole("button", { name: "Add a raw card", exact: false }).click();
+  const front = page.getByLabel("Front card photo (optional)", { exact: true });
+  const preview = page.getByRole("img", { name: /Front card photo, selected locally/ });
+  const failure = page.getByRole("alert").filter({ hasText: "This file could not be previewed." });
+
+  await front.setInputFiles({ name: "corrupt.png", mimeType: "image/png", buffer: Buffer.from("not a decodable image") });
+  await expect(failure).toBeVisible();
+  expect(await preview.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth === 0)).toBe(true);
+  const corruptUrl = await preview.getAttribute("src");
+  expect(corruptUrl).toMatch(/^blob:/);
+  const validFile = await demoImage(page);
+
+  // Hold the new source assignment to observe replacement before a fast load can clear an old error.
+  await preview.evaluate((img: HTMLImageElement) => {
+    const source = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, "src")!;
+    Object.defineProperty(img, "src", {
+      configurable: true,
+      get() { return source.get!.call(this); },
+      set(value: string) { this.dataset.pendingPreviewUrl = value; },
+    });
+  });
+  await front.setInputFiles(validFile);
+  await expect(preview).toHaveAttribute("data-pending-preview-url", /^blob:/);
+  await expect(failure).toHaveCount(0);
+  expect(await preview.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBe(0);
+  const validUrl = await preview.getAttribute("data-pending-preview-url");
+  expect(validUrl).not.toBe(corruptUrl);
+  await expect.poll(() => page.evaluate(url => window.sellerObjectUrls.revoked.includes(url!), corruptUrl)).toBe(true);
+
+  await preview.evaluate((img: HTMLImageElement) => {
+    const url = img.dataset.pendingPreviewUrl!;
+    Reflect.deleteProperty(img, "src");
+    delete img.dataset.pendingPreviewUrl;
+    img.src = url;
+  });
+  await expect.poll(() => preview.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0)).toBe(true);
+  await expect(failure).toHaveCount(0);
+  expect(await page.evaluate(url => window.sellerObjectUrls.revoked.includes(url!), validUrl)).toBe(false);
+
+  await page.getByRole("button", { name: "Remove front photo", exact: true }).click();
+  await expect(preview).toHaveCount(0);
+  await expect.poll(() => page.evaluate(() => window.sellerObjectUrls.created.filter(url => !window.sellerObjectUrls.revoked.includes(url)))).toEqual([]);
+  await verifyPrivacy();
+});
+
 test("clear confirmation supports keyboard, cancel, focus return and clears all draft/contact/photo state", async ({ page }) => {
   const verifyPrivacy = await watchPrivacy(page);
   await page.goto("/sell/submit"); await page.getByRole("button", { name: "Add a raw card", exact: false }).click(); await rawFields(page); await page.getByRole("button", { name: "Save card", exact: true }).click();

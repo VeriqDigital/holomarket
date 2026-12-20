@@ -5,7 +5,7 @@ import { validateImage } from "@/lib/seller/validation";
 
 export function LocalPhoto({ file, description }: { file: File; description: string }) {
   const image = useRef<HTMLImageElement>(null);
-  const [failed, setFailed] = useState(false);
+  const [failedFile, setFailedFile] = useState<File | null>(null);
   useEffect(() => {
     const url = URL.createObjectURL(file);
     if (image.current) image.current.src = url;
@@ -14,8 +14,8 @@ export function LocalPhoto({ file, description }: { file: File; description: str
   return <figure className="local-photo">
     {/* Blob URLs are temporary local previews, not optimizable storefront media. */}
     {/* eslint-disable-next-line @next/next/no-img-element */}
-    <img ref={image} alt={description} width="240" height="300" onError={() => setFailed(true)} onLoad={() => setFailed(false)} />
-    {failed && <figcaption role="alert">This file could not be previewed. Remove it or choose another image.</figcaption>}
+    <img ref={image} alt={description} width="240" height="300" onError={() => setFailedFile(file)} onLoad={() => setFailedFile(null)} />
+    {failedFile === file && <figcaption role="alert">This file could not be previewed. Remove it or choose another image.</figcaption>}
   </figure>;
 }
 export function PhotoSlot({ side, file, cardType, onChange }: { side: "front" | "back"; file: File | null; cardType: "raw" | "graded"; onChange: (file: File | null) => void }) {
