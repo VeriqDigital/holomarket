@@ -1,5 +1,16 @@
 # Project Brief — Holo Market
 
+## Current alignment — Milestone 3.5 (December 21, 2026)
+
+This section supersedes conflicting earlier status and unknowns below; milestone records remain historical. Implement the client requirements supplied December 20 while preserving Option C. Current games: Pokémon and Dragon Ball Z. Planned only: Naruto, One Piece, Riftbound. Customer categories: Singles, Slabs, Sealed; retain /collections/graded for compatibility. Store hours, temporary phone and confirmed profiles are centralized in src/lib/site-config. See CONTENT for facts and MILESTONE_3_5_REVIEW.md for scope and validation.
+
+Collection CSV selection is now primary at /sell/submit; /sell/manual isolates the earlier manual-entry prototype pending client confirmation. All seller data is temporary page state, never persisted or transmitted. No CSV contents are read or parsed. No live integration, merge or deployment is authorized.
+
+Intended architecture: BLSTR → Shopify → Next.js storefront. BLSTR is the client-reported inventory source and already integrates with Shopify. Products originate in BLSTR, with supplied images and TCGPlayer-derived market pricing. Shopify POS shares online/physical inventory; Shopify owns commerce, checkout, product data and fulfillment. BLSTR supports barcode/QR labels; QR links should reach the corresponding online listing. These capabilities are client-reported and have not been technically verified. No direct BLSTR API integration is currently assumed necessary. Do not reproduce inventory, POS, pricing or label management.
+
+Before integration confirm actual product/variant structure, BLSTR metafield mappings, inventory/pricing sync behavior, headless channel publication, QR URL compatibility, Shopify-managed homepage/business content, and seller delivery/review workflow. See the milestone review for next steps.
+
+
 Updated 2026-12-20. [CONFIRM] means unknown; proposed items require review, not public facts.
 
 **Current milestone: Milestone 3 - Seller Portal Frontend, exclusively on `feature/seller-portal` from latest `main` after PR #4 (`77f44d2`).** Milestone 2's mock storefront is merged into main. Option C remains the canonical foundation selected by Dominick on December 20, 2026. Preserve the storefront and cart; do not restart visual exploration.

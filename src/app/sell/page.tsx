@@ -5,7 +5,7 @@ import Link from "next/link";
 export const metadata: Metadata = {
   title: "Sell to Holo Market | Seller Portal Preview",
   description:
-    "Explore Holo Market's proposed seller interface for individual Pokémon cards and collections. Local demonstration only; no submissions or offers are sent.",
+    "Explore Holo Market's proposed seller interface for collection CSV exports. Local demonstration only; no submissions or offers are sent.",
 };
 export default function Sell() {
   return (
@@ -20,8 +20,7 @@ export default function Sell() {
               <span>Holo Market.</span>
             </h1>
             <p className="page-intro">
-              One card or a collection. Explore a place to prepare your Pokémon
-              card details, add photos and review everything together.
+              Selling a collection? Prepare a DeckTradr or Collectr CSV export, choose cash or store credit, and review your details locally.
             </p>
             <Link href="/sell/submit" className="button button-primary">
               Prepare a demo submission →
@@ -60,56 +59,23 @@ export default function Sell() {
           cards, condition standards, offer process and business terms are still
           to be confirmed. Use fictional details in the preview.
         </p>
-        <section aria-labelledby="formats-heading">
-          <div className="section-heading">
-            <h2 id="formats-heading">Raw cards. Graded slabs.</h2>
-          </div>
-          <div className="seller-formats">
-            <article>
-              <p className="eyebrow">Raw cards</p>
-              <h3>Tell the card’s story.</h3>
-              <p>
-                Prepare the name, set, card number, language, a provisional
-                condition and quantity. Add a known finish or variant and
-                optional front and back photos.
-              </p>
-              <p className="stock-note">
-                Condition choices demonstrate the interface. They do not confirm
-                what Holo Market buys.
-              </p>
-            </article>
-            <article>
-              <p className="eyebrow">Graded cards</p>
-              <h3>Include the label details.</h3>
-              <p>
-                Enter the grading company, grade and certification number
-                alongside the card details. Add each slab separately, with
-                optional front and back photos.
-              </p>
-              <p className="stock-note">
-                No certification check is performed. Company options are
-                examples, not an approved acceptance list.
-              </p>
-            </article>
-          </div>
-        </section>
+        <section aria-labelledby="formats-heading"><div className="section-heading"><h2 id="formats-heading">Collections first.</h2></div><div className="seller-formats"><article><h3>Start with a CSV export.</h3><p>DeckTradr and Collectr exports are the intended formats. Individual card photographs are not required. This local preview selects a file without reading or importing its contents.</p></article><article><h3>Cash or store credit.</h3><p>Holo Market offers cash and store credit; trades are treated as store credit. Offer amounts vary with business circumstances. Mailed collections require physical verification and quality inspection before payment.</p></article></div></section>
         <section className="seller-process" aria-labelledby="process-heading">
           <p className="eyebrow">Proposed submission & review flow</p>
           <h2 id="process-heading">Prepare. Check. Preview.</h2>
           <ol>
             <li>
               <span aria-hidden="true">01</span>
-              <h3>Build your card list</h3>
+              <h3>Select your collection CSV</h3>
               <p>
-                Add raw cards, graded cards or a mixture. Use multiple entries
-                to describe a collection.
+                Choose a fictional DeckTradr or Collectr CSV export. Files stay local; no contents are parsed.
               </p>
             </li>
             <li>
               <span aria-hidden="true">02</span>
               <h3>Review your details</h3>
               <p>
-                Check each entry and photo, then add fictional contact
+                Check the selected file and compensation preference, then add fictional contact
                 information for the demonstration.
               </p>
             </li>
@@ -127,52 +93,10 @@ export default function Sell() {
           <div className="section-heading">
             <h2 id="seller-faq-heading">About this preview</h2>
           </div>
-          <details>
-            <summary>Can I submit an entire collection?</summary>
-            <p>
-              You can prepare multiple raw and graded entries in one local
-              preview. This interface supports up to 50 entries, with quantities
-              for matching raw cards. Actual collection intake requirements
-              remain unconfirmed.
-            </p>
-          </details>
-          <details>
-            <summary>Are my photos uploaded or my details saved?</summary>
-            <p>
-              No. Photos and details stay in temporary page memory. They are not
-              transmitted or written to browser storage. Leaving or reloading
-              the submission page clears the preview. Use fictional contact
-              details.
-            </p>
-          </details>
-          <details>
-            <summary>Will I receive an offer or a submission number?</summary>
-            <p>
-              No. Completing the demo does not send a submission, create an
-              offer or generate a tracking number. Holo Market does not receive
-              anything from this preview.
-            </p>
-          </details>
-          <details>
-            <summary>Does this show confirmed buying policies?</summary>
-            <p>
-              No. Fields, condition options and the proposed process are for
-              interface review. Accepted cards, assessment criteria, pricing,
-              payment arrangements and other business terms require
-              confirmation.
-            </p>
-          </details>
+          <details><summary>Can I submit an entire collection?</summary><p>The proposed workflow starts with a DeckTradr or Collectr CSV export. Real format examples and the delivery workflow are pending. Nothing is submitted in this demo.</p></details>
+          <details><summary>Are files or contact details saved?</summary><p>No. They remain temporarily in page memory and are cleared when you leave, reload, clear the draft or finish the local preview. No uploads or offers occur.</p></details>
+          <details><summary>Can I enter cards manually?</summary><p><Link className="text-link" href="/sell/manual">Explore the secondary manual card-entry prototype</Link>, pending client confirmation.</p></details>
         </section>
-        <div className="seller-landing-cta">
-          <div>
-            <p className="eyebrow">Try the interface</p>
-            <h2>Your collection, in one view.</h2>
-            <p>Prepare a fictional card list and explore the review steps.</p>
-          </div>
-          <Link href="/sell/submit" className="button button-primary">
-            Prepare a demo submission →
-          </Link>
-        </div>
       </div>
     </div>
   );

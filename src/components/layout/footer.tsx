@@ -2,6 +2,8 @@ import Link from "next/link";
 import { Brand } from "./brand";
 import { navigation, site } from "@/lib/site-config";
 
+import { BusinessDetails } from "./business-details";
+
 export function Footer() {
   return (
     <footer className="footer">
@@ -11,10 +13,9 @@ export function Footer() {
           <div className="brand-introduction">
             <h2>Find your next favorite.</h2>
             <p>
-              Explore Holo Market, a place for Pokémon cards and collectibles in
-              Lisle, Illinois. Preview the collections, find out about selling,
-              or plan your visit.
+              {site.story}
             </p>
+            <BusinessDetails />
           </div>
           <nav aria-label="Footer navigation">
             {navigation.map((item) => (

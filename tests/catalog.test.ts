@@ -6,8 +6,8 @@ import { categories } from "../src/lib/catalog/model.ts";
 import { queryProducts, readCatalogState } from "../src/lib/catalog/query.ts";
 
 const query = (params: Record<string, string>) => queryProducts(products, readCatalogState(params));
-test("21 unique fixtures have stable routes, integer USD cents, inventory and existing placeholder art", () => {
-  assert.equal(products.length, 21);
+test("24 unique fixtures have stable routes, integer USD cents, inventory and existing placeholder art", () => {
+  assert.equal(products.length, 24);
   assert.equal(new Set(products.map(p => p.id)).size, products.length);
   assert.equal(new Set(products.map(p => p.handle)).size, products.length);
   for (const p of products) {
@@ -26,9 +26,9 @@ test("21 unique fixtures have stable routes, integer USD cents, inventory and ex
   assert.equal(getProduct("missing"), undefined);
   assert.equal(getProduct("toString"), undefined);
 });
-test("each collection exposes seven fixtures without changing the catalog", () => {
-  for (const c of categories) { assert.equal(listProducts(c).length, 7); assert.ok(listProducts(c).every(p => p.category === c)); }
-  assert.equal(listProducts().length, 21);
+test("each collection exposes eight fixtures without changing the catalog", () => {
+  for (const c of categories) { assert.equal(listProducts(c).length, 8); assert.ok(listProducts(c).every(p => p.category === c)); }
+  assert.equal(listProducts().length, 24);
 });
 test("case-insensitive multiword search covers names, sets, languages, card numbers and grading", () => {
   assert.equal(query({ q: "GROVE collection" }).length, 1);
@@ -36,7 +36,7 @@ test("case-insensitive multiword search covers names, sets, languages, card numb
   assert.ok(query({ q: "Sample Forest" }).length > 0);
   assert.equal(query({ q: "002/200" })[0].id, "demo-orbit-single");
   assert.ok(query({ q: "PSA 10" }).every(p => p.category === "graded" && p.grading.company === "PSA" && p.grading.grade === "10"));
-  assert.equal(query({ q: "slabs" }).length, 7);
+  assert.equal(query({ q: "slabs" }).length, 8);
   assert.equal(query({ q: "nonexistent" }).length, 0);
 });
 test("combined category, inclusive price and availability filters", () => {
@@ -75,4 +75,25 @@ test("malformed URL state is normalized safely", () => {
 test("USD formatting preserves cents and zero", () => {
   assert.equal(formatPrice({ priceCents: 1250, currency: "USD" }), "$12.50");
   assert.equal(formatPrice({ priceCents: 0, currency: "USD" }), "$0.00");
+});
+
+test("game filtering and data-derived sets/grades accept new games without a code registry", async () => {
+  const { catalogOptions } = await import("../src/lib/catalog/query.ts");
+  assert.equal(query({ game: "dragon-ball-z" }).length, 3);
+  assert.equal(query({ game: "pokemon" }).length, 21);
+  assert.equal(query({ game: "unlisted" }).length, 0);
+  const slab = products.find(p => p.category === "graded")!;
+  assert.equal(slab.category, "graded");
+  if (slab.category !== "graded") return;
+  const added = { ...slab, game: { id: "new-game", name: "New Game" }, set: "New Set", grading: { ...slab.grading, grade: "9.5" } };
+  const state = readCatalogState({ category: "graded", game: "new-game", set: "New Set", grade: "9.5" });
+  assert.deepEqual(queryProducts([added], state), [added]);
+  assert.deepEqual(catalogOptions([added], state), { games: [added.game], sets: ["New Set"], grades: ["9.5"] });
+});
+test("confirmed category labels and all five single conditions; sealed ignores set/grade/condition", async () => {
+  const { categoryLabels, conditionLabels } = await import("../src/lib/catalog/model.ts");
+  assert.deepEqual([categoryLabels.singles, categoryLabels.graded, categoryLabels.sealed], ["Singles", "Slabs", "Sealed"]);
+  assert.deepEqual(Object.values(conditionLabels), ["NM", "LP", "MP", "HP", "DMG"]);
+  assert.equal(query({ category: "sealed", set: "missing", grade: "9", condition: "Damaged" }).length, 8);
+  assert.equal(query({ category: "singles", game: "dragon-ball-z", set: "Fictional DBZ demo set" }).length, 1);
 });

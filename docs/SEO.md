@@ -1,5 +1,12 @@
 # SEO Plan — Holo Market
 
+## Milestone 3.5 current facts and preview boundary
+
+Confirmed NAP additions: temporary phone 708-793-3107; Monday–Saturday 11 AM–8 PM, Sunday 11 AM–6 PM; Instagram holomarketusa and TikTok @holomarketusa (full URLs in CONTENT). Permanent phone, public email, opening year and GBP remain unresolved. Current games are Pokémon and Dragon Ball Z. Use Singles, Slabs, Sealed; /collections/graded stays compatible. These facts supersede conflicting unknowns below.
+
+/sell/submit now describes collection CSV selection; /sell/manual is a secondary local prototype. All existing noindex/nofollow metadata and response protections remain. No new schema, sitemap, canonical origin or production indexing. Game/set/grade filters use GET catalog state; seller data never enters URLs or metadata. Shipping/return policies await final Shopify configuration and review.
+
+
 Current focus: design preview, not search-engine acquisition. Launch SEO is planned; keyword themes are hypotheses, not verified search-volume research.
 
 ## 1. SEO Objective

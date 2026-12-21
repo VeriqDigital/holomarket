@@ -1,5 +1,16 @@
 # Project Decisions Log — Holo Market
 
+## 2026-12-21 — Milestone 3.5 client requirements alignment
+
+Source: user-supplied milestone brief reporting December 20 client confirmation. Current priority supersedes the earlier Milestone 3 priority below; historical decisions are preserved.
+
+Retain Option C and existing stack. Centralize confirmed business details and founder story. Record Matcha Home but defer font changes until assets/rights arrive. Introduce open game identifiers and catalog-derived game/set/grade options; retain original product IDs and /collections/graded, display Slabs. Add three explicitly fictional DBZ samples; future games stay unadvertised as stock.
+
+Make DeckTradr/Collectr CSV selection primary; isolate manual card entry at /sell/manual pending confirmation. One CSV/10 MB is a provisional UI limit only; no parsing, upload, storage, delivery or pricing. Reuse contact fields and validation, allow cash/store credit/no preference, and show local review/completion. Preserve noindex and demo labels.
+
+Client-reported architecture is BLSTR → Shopify → Next.js, including Shopify POS/shared inventory. No direct BLSTR API assumed. Shopify handles commerce and fulfillment. Local pickup confirmed; international shipping and final-sale intent require configuration/policy review. Unknown mappings, QR routing, publication and seller delivery are discovery work. No dependencies, credentials, live integrations, merge or deployment added.
+
+
 Keep current approved state in PROJECT, BRAND, CONTENT and SEO. Add newer entries first, including source, status, impact, superseded directions and follow-up. Never store secrets or unnecessary private information.
 
 ## Current Priority

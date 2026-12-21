@@ -2,6 +2,8 @@ import { Arrow } from "@/components/ui/arrow";
 import { site } from "@/lib/site-config";
 import Link from "next/link";
 
+import { BusinessDetails } from "@/components/layout/business-details";
+
 function LocationIcon() {
   return (
     <svg
@@ -38,7 +40,7 @@ export function SellAndVisit() {
             </h2>
             <p>
               Have cards to sell? Explore the proposed submission interface for
-              individual cards and collections.
+              collections with a DeckTradr or Collectr CSV export.
             </p>
           </div>
           <div className="seller-preview">
@@ -72,7 +74,7 @@ export function SellAndVisit() {
                 strokeLinejoin="round"
               />
             </svg>
-            <p>Card submissions</p>
+            <p>Collection submissions</p>
             <span>Try the local frontend preview</span>
           </div>
           <div className="seller-information">
@@ -101,6 +103,7 @@ export function SellAndVisit() {
                 <br />
                 {site.address.locality}
               </address>
+              <BusinessDetails />
               <a
                 className="text-link"
                 href={site.directionsUrl}
@@ -144,7 +147,7 @@ export function SellAndVisit() {
                   {site.event.date} · {site.event.time}
                 </p>
                 <span>
-                  Event hours only · Regular store hours to be confirmed
+                  Grand opening event hours
                 </span>
               </div>
             </div>
