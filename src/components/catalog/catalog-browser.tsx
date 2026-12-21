@@ -3,11 +3,13 @@ import {
   categories,
   categoryLabels,
   conditions,
+  conditionLabels,
   gradingCompanies,
   type Category,
 } from "@/lib/catalog/model";
 import { products } from "@/lib/catalog/mock";
 import {
+  catalogOptions,
   queryProducts,
   readCatalogState,
   sorts,
@@ -24,6 +26,7 @@ export function CatalogBrowser({
   collection?: Category;
 }) {
   const state = readCatalogState(params, collection);
+  const options = catalogOptions(products, state);
   const visible = queryProducts(products, state);
   const base = collection ? `/collections/${collection}` : "/shop";
   return (
@@ -63,6 +66,8 @@ export function CatalogBrowser({
                 </select>
               </label>
             )}
+            <label>Game<select name="game" defaultValue={state.game}><option value="">All games</option>{options.games.map(game => <option key={game.id} value={game.id}>{game.name}</option>)}</select></label>
+            {(state.category === "singles" || state.category === "graded") && <label>Set<select name="set" defaultValue={state.set}><option value="">Any set</option>{options.sets.map(set => <option key={set}>{set}</option>)}</select></label>}
             <fieldset>
               <legend>Demo price (USD)</legend>
               <div className="price-fields">
@@ -105,11 +110,11 @@ export function CatalogBrowser({
             </label>
             {state.category === "singles" && (
               <label>
-                Raw condition
+                Condition
                 <select name="condition" defaultValue={state.condition}>
                   <option value="">Any condition</option>
                   {conditions.map((c) => (
-                    <option key={c}>{c}</option>
+                    <option key={c} value={c}>{conditionLabels[c]}</option>
                   ))}
                 </select>
               </label>
@@ -129,7 +134,7 @@ export function CatalogBrowser({
                   Illustrative grade
                   <select name="grade" defaultValue={state.grade}>
                     <option value="">Any grade</option>
-                    {["8", "9", "10"].map((g) => (
+                    {options.grades.map((g) => (
                       <option key={g}>{g}</option>
                     ))}
                   </select>

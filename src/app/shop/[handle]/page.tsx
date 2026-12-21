@@ -27,6 +27,7 @@ export default async function ProductDetail({
   if (!product) notFound();
   const attributes = [
     ["Collection", categoryLabels[product.category]],
+    ["Game", product.game.name],
     ["Set (demo)", product.set],
     ["Language", product.language],
     ...(product.category === "sealed"

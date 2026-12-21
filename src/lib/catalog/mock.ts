@@ -25,9 +25,10 @@ const seeds = [
   ["canopy-slab", "Graded card · Sample Canopy", "graded", 21000, 1],
 ] as const;
 
-export const products: readonly Product[] = seeds.map(([key, title, category, priceCents, quantity], i): Product => {
+const pokemonProducts: readonly Product[] = seeds.map(([key, title, category, priceCents, quantity], i): Product => {
   const art = i < 6 ? key : category === "sealed" ? (key.endsWith("pack") ? "moss-pack" : "forest-box") : category === "singles" ? "orbit-single" : "lunar-slab";
   const base = {
+    game: { id: "pokemon", name: "Pokémon" },
     id: `demo-${key}`, handle: `sample-${key}`, title, category, collection: category,
     image: `/catalog/${art}.svg`, imageAlt: `${title}: original illustrated placeholder marked photo pending; not a real product`,
     description: `A fictional ${category === "sealed" ? "sealed product" : category === "singles" ? "individual card" : "graded card"} for exploring the Holo Market storefront. The illustration, set, price, stock and product details are demonstration data. Approved product photography and actual catalog information are pending.`,
@@ -41,6 +42,18 @@ export const products: readonly Product[] = seeds.map(([key, title, category, pr
   return { ...base, category, cardNumber: `${String(i + 1).padStart(3, "0")}/200`, grading: { label: "Illustrative grade", company: gradingCompanies[i % 3], grade: i === 2 ? "9" : i === 5 ? "10" : ["8", "9", "10"][i % 3] } };
 });
 
+// Fictional DBZ fixtures reuse neutral illustrations, never franchise artwork.
+const dragonBallProducts: readonly Product[] = ["sealed", "singles", "graded"].map(category => {
+  const sample = pokemonProducts.find(p => p.category === category)!;
+  return { ...sample, id: `demo-dbz-${category}`, handle: `sample-dbz-${category}`,
+    ...(sample.category !== "sealed" ? { cardNumber: "DBZ-DEMO" } : {}),
+    game: { id: "dragon-ball-z", name: "Dragon Ball Z" }, title: `Dragon Ball Z · Fictional Sample ${category}`,
+    set: "Fictional DBZ demo set", imageAlt: "Neutral illustrated sample; not a real Dragon Ball Z product",
+    description: "A fictional Dragon Ball Z fixture for demonstrating multi-game browsing. No actual inventory or pricing is represented.",
+  };
+});
+export const products: readonly Product[] = [...pokemonProducts, ...dragonBallProducts];
+
 export function listProducts(filter: CatalogFilter = "all"): readonly Product[] {
   return filter === "all" ? products : products.filter(product => product.category === filter);
 }
@@ -50,7 +63,7 @@ export function formatPrice(product: Pick<Product, "priceCents" | "currency">): 
   return new Intl.NumberFormat("en-US", { style: "currency", currency: product.currency }).format(product.priceCents / 100);
 }
 export const collections: Record<Category, { title: string; description: string }> = {
-  sealed: { title: "Sealed products", description: "Explore sample booster boxes, packs and collection boxes. Find a format, compare prices and try the mock cart." },
+  sealed: { title: "Sealed", description: "Explore sample booster boxes, packs and collection boxes. Find a format, compare prices and try the mock cart." },
   singles: { title: "Singles", description: "Find a sample binder favorite. Browse individual cards by condition, language and set in this demonstration collection." },
-  graded: { title: "Graded slabs", description: "Explore sample cards in protective slabs. Compare illustrative grading companies and grades; no real certifications are represented." },
+  graded: { title: "Slabs", description: "Explore sample cards in protective slabs. Compare illustrative grading companies and grades; no real certifications are represented." },
 };

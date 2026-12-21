@@ -1,5 +1,21 @@
 # Approved Client Content — Holo Market
 
+## Current confirmed requirements — December 20, 2026
+
+This section supersedes conflicting earlier unknowns and preview directions below; those remain historical.
+
+- Monday–Saturday: 11 AM–8 PM. Sunday: 11 AM–6 PM.
+- Temporary business phone: 708-793-3107. Permanent phone pending. Public business email pending; do not publish an address.
+- Instagram: https://www.instagram.com/holomarketusa. TikTok: https://www.tiktok.com/@holomarketusa. Other profiles unconfirmed.
+- Preserve 5401 Patton Dr, Suite 106, Lisle, IL 60532 and Grand Opening January 29, 11 AM–8 PM. Opening year remains unconfirmed.
+- Founder began collecting Pokémon cards in 2008, accumulated inventory, began selling, then traveled throughout the United States selling at large conventions. This is collecting history, not a founding-date or years-in-business claim.
+- Current games: Pokémon and Dragon Ball Z. Naruto, One Piece and Riftbound are future plans only. Categories: Singles, Slabs, Sealed. All catalog fixtures remain fictional; three DBZ fixtures demonstrate multi-game support.
+- Local pickup available. International shipping intended, pending Shopify configuration; shipping costs vary by order/packaging. Final-sale intent is pending Shopify configuration and policy review. Do not publish binding returns terms, rates, estimates or destination guarantees.
+- Collection intake should primarily use DeckTradr or Collectr CSV exports. Individual card photos not required. Cash and store credit offered; trades treated as store credit. Offer amounts vary with business circumstances. Mailed collections require physical verification and quality inspection before payment.
+
+/sell/submit is a local file-selection/contact/review demo only. The provisional limit is one nonempty .csv up to 10 MB; filename and size checks do not establish content validity. Real exports are needed before format-specific parsing. All contact and file information stays in page memory and is cleared on leaving/reload/clear/completion. No uploads, submission, receipt, email, valuation or payout. /sell/manual retains the secondary prototype pending confirmation. Business facts live centrally in src/lib/site-config; no customer-facing business email is published.
+
+
 Status legend: **Confirmed** = client/user supplied fact; **Draft** = proposed preview copy awaiting approval; **[CONFIRM]** = unknown, omit from production until resolved. Sample products and prices are not actual inventory.
 
 ## Milestone 3 seller frontend - current preview

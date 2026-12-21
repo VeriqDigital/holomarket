@@ -1,10 +1,10 @@
-# Holo Market - Milestone 3 seller frontend
+# Holo Market - Milestone 3.5 requirements alignment
 
-Dominick selected Alternative Design C on **December 20, 2026**. Design exploration is complete; C is the canonical foundation, with details open to refinement. Milestone 2 was merged via PR #4. Current work is isolated to `feature/seller-portal`, based on main at `77f44d2`. No merge or deployment is included.
+Dominick selected Alternative Design C on **December 20, 2026**. Design exploration is complete; C is the canonical foundation, with details open to refinement. Milestone 2 was merged via PR #4. Milestone 3.5 aligns the existing frontend with newly confirmed client requirements. No merge or deployment is included.
 
 The preview supports `/shop`, `/collections/sealed`, `/collections/singles`, `/collections/graded`, `/shop/[handle]` and `/cart`. The homepage retains Option C's composition, with shopping links connected to the new routes. Seller navigation and the homepage seller CTA lead to `/sell`; the local workflow is at `/sell/submit`. Store information remains at `/#visit`.
 
-All 21 products, sets/card numbers, prices, stock, conditions and grades are fictional. Original illustrations explicitly mark photography as pending. **Checkout is unavailable.** No payment information, shipping/tax calculation, orders, Shopify, IMS, authentication or seller backend is implemented.
+All 24 products, sets/card numbers, prices, stock, conditions and grades are fictional. Original illustrations explicitly mark photography as pending. **Checkout is unavailable.** No payment information, shipping/tax calculation, orders, Shopify, IMS, authentication or seller backend is implemented.
 
 ## Run locally
 
@@ -40,21 +40,21 @@ Full-page screenshots are generated at `qa/artifacts/{home,shop,sealed,singles,g
 
 ## Seller frontend
 
-/sell explains the proposed interface and links to /sell/submit. Four steps support adding/editing/removing raw or graded cards, reviewing temporary photos, fictional contact information and final review. Completing the demo explicitly states that Holo Market received nothing. All seller data stays in page memory; no localStorage/sessionStorage, URL payload, request, backend or offer is created. Reloading/leaving discards it. Image object URLs are revoked when previews change or unmount. Clear requires explicit confirmation.
+/sell explains collection intake and links to /sell/submit. The primary local workflow selects one fictional DeckTradr/Collectr CSV export, chooses cash/store credit/no preference, collects fictional contact information and reviews file metadata/details. Filename/size checks use a provisional 10 MB limit; CSV contents are never read or parsed. No upload, transmission, persistence, offer or receipt occurs. Clear, completion, reload and leaving discard the draft.
 
-Seller code is isolated in src/lib/seller, src/components/seller and src/app/sell. Models, validation, form state, photo lifecycle and workflow presentation are separate; no new dependency is added. Configurable interface limits and options are provisional, not approved buying policies. Client checks are for usability, not production security. Shopify remains the planned management interface for products, images, collections and supported editable storefront content. Backend/IMS and exact content management scope remain deferred.
+/sell/manual isolates the earlier four-step raw/graded entry prototype, including optional temporary photos, pending client confirmation. Existing components and object-URL lifecycle remain intact. Seller code stays separate from the persistent demo cart.
 
-Browser QA also covers each seller step at all six widths, raw/graded/mixed drafts, edit/back/clear behavior, errors/focus, local image selection/limits/lifecycle, no transmission/persistence and final demo confirmation. Seller captures use qa/artifacts/seller-{landing,empty,add,graded-form,review,contact,final,complete}-{width}.png. See [Milestone 3 review](docs/MILESTONE_3_REVIEW.md) for results, screenshots and client decisions.
+See [Milestone 3.5 review](docs/MILESTONE_3_5_REVIEW.md) for confirmed requirements, provisional decisions, validation and integration questions. Historical [Milestone 3 review](docs/MILESTONE_3_REVIEW.md) describes the retained secondary prototype. CSV browser captures are qa/artifacts/collection-{empty,selected,review}-{375,768,1440}.png.
 
 ## Implementation boundaries
 
 - Next.js 16.5.3 App Router, React 19, strict TypeScript, Tailwind 4 and semantic CSS tokens. No package upgrade or new dependency.
-- Server components render routes and catalog results. Shared `CatalogBrowser` uses GET URL parameters: `q`, `category`, `min`, `max`, `available`, `condition`, `company`, `grade`, `sort`. Filters apply together; category-specific filters appear after applying the category. Collection routes lock the category. Native mobile disclosure provides keyboard-accessible filters without a modal.
-- `src/lib/catalog/model.ts` defines discriminated sealed/single/graded products. `mock.ts` is the local data-access boundary (list/lookup/collection descriptions and formatting); `query.ts` normalizes state and implements search/filter/sort. Stable original six IDs, handles and art paths are preserved within 21 fixtures.
+- Server components render routes and catalog results. Shared `CatalogBrowser` uses GET URL parameters: `q`, `category`, `game`, `set`, `min`, `max`, `available`, `condition`, `company`, `grade`, `sort`. Filters apply together; category-specific filters appear after applying the category. Collection routes lock the category. Native mobile disclosure provides keyboard-accessible filters without a modal.
+- `src/lib/catalog/model.ts` defines discriminated sealed/single/graded products. `mock.ts` is the local data-access boundary (list/lookup/collection descriptions and formatting); `query.ts` normalizes state and implements search/filter/sort. Stable original six IDs, handles and art paths are preserved within 24 fixtures (21 original Pokémon samples plus three fictional Dragon Ball Z samples).
 - `src/lib/cart/model.ts` owns pure normalization, quantities, versioned serialization and integer-cent totals. `CartProvider` contains the replaceable local storage/subscription implementation. Only product IDs and quantities persist under `holo-market-demo-cart-v1`; current catalog prices and stock take precedence. Invalid or removed items are discarded and excess quantities capped. Tabs synchronize storage changes; blocked storage falls back to memory with an explicit warning. No personal information is stored.
 - Later Shopify work must map real products/variants into the application model and replace the local cart provider with authoritative Shopify cart operations. This milestone makes no assumptions about API versions or IMS mappings. See the review's replacement notes.
 
-`src/lib/site-config/index.ts` centralizes the confirmed address and opening event; disabling `site.event.enabled` removes both event placements. The opening year and recurring hours are unconfirmed. No policy, phone, email or social links are invented.
+`src/lib/site-config/index.ts` centralizes the confirmed address, opening event, recurring hours, temporary phone, profiles and founder story. Disabling `site.event.enabled` removes both event placements. Opening year, permanent phone and public email remain unconfirmed. Intended integration: BLSTR → Shopify → Next.js; no direct BLSTR API assumed, no live integration implemented.
 
 ## Preview and brand protection
 

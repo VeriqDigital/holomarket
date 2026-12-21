@@ -17,7 +17,7 @@ export function Hero() {
             <br />
             <span>boxes.</span>
           </h1>
-          <p className="hero-category">Pokémon cards & collectibles</p>
+          <p className="hero-category">Pokémon · Dragon Ball Z · Collectibles</p>
           <p className="hero-description">
             A fresh pack. A new possibility. Discover the next addition to your
             collection at Holo Market.

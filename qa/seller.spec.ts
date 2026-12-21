@@ -89,7 +89,8 @@ for (const width of [320, 375, 768, 1024, 1440, 1920]) {
     await expect(page.locator('script[type="application/ld+json"]')).toHaveCount(0);
     await capture(page, "landing", width);
     await page.getByRole("link", { name: "Prepare a demo submission", exact: false }).first().click();
-    await expect(page).toHaveURL(/\/sell\/submit$/); await expect(page).toHaveTitle(/Seller Submission.*Preview/);
+    await expect(page).toHaveURL(/\/sell\/submit$/);
+    await page.goto("/sell/manual"); await expect(page).toHaveTitle(/Manual Card Prototype/);
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", "noindex, nofollow");
     await capture(page, "empty", width);
     await page.getByRole("button", { name: "Add a raw card", exact: false }).click();
@@ -125,7 +126,7 @@ test("homepage, footer and mobile navigation lead to the dedicated seller portal
 
 test("raw-only preview, optional fields, backwards navigation and final edit preserve information", async ({ page }) => {
   const verifyPrivacy = await watchPrivacy(page);
-  await page.goto("/sell/submit"); await page.getByRole("button", { name: "Add a raw card", exact: false }).click(); await rawFields(page);
+  await page.goto("/sell/manual"); await page.getByRole("button", { name: "Add a raw card", exact: false }).click(); await rawFields(page);
   await page.getByRole("button", { name: "Save card", exact: true }).click();
   const stableId = await page.locator(".seller-card-summary h3").getAttribute("id");
   await nextReview(page); await nextContact(page); await contactFields(page);
@@ -144,14 +145,14 @@ test("raw-only preview, optional fields, backwards navigation and final edit pre
 });
 
 test("graded-only preview supports Other and flexible unverified certification", async ({ page }) => {
-  await page.goto("/sell/submit"); await page.getByRole("button", { name: "Add a graded card", exact: false }).click(); await gradedFields(page, "Other");
+  await page.goto("/sell/manual"); await page.getByRole("button", { name: "Add a graded card", exact: false }).click(); await gradedFields(page, "Other");
   await page.getByRole("button", { name: "Save card", exact: true }).click(); await nextReview(page); await nextContact(page); await contactFields(page); await nextFinal(page);
   await expect(page.locator(".seller-card-summary")).toContainText("Demo Grading"); await expect(page.locator(".seller-card-summary")).toContainText("DEMO / label-A12"); await expect(page.locator(".seller-card-summary")).toContainText("Authentic");
   await page.getByRole("button", { name: "Complete demo preview", exact: true }).click(); await expect(page.getByText("No submission was received by Holo Market.", { exact: true })).toBeVisible();
 });
 
 test("invalid inputs announce errors, focus fields and block progression", async ({ page }) => {
-  await page.goto("/sell/submit"); await nextReview(page); await expect(page.getByRole("status")).toContainText("at least one card");
+  await page.goto("/sell/manual"); await nextReview(page); await expect(page.getByRole("status")).toContainText("at least one card");
   await page.getByRole("button", { name: "Add a raw card", exact: false }).click(); await page.getByRole("button", { name: "Save card", exact: true }).click();
   await expect(page.getByLabel("Card name", { exact: true })).toBeFocused(); await expect(page.getByLabel("Card name", { exact: true })).toHaveAttribute("aria-invalid", "true");
   await rawFields(page); await page.getByLabel("Quantity", { exact: true }).fill("1.5"); await page.getByLabel("Release year (optional)", { exact: true }).fill("24"); await page.getByRole("button", { name: "Save card", exact: true }).click();
@@ -164,7 +165,7 @@ test("invalid inputs announce errors, focus fields and block progression", async
 
 test("image selection validates types/sizes, handles replacements/removal and releases object URLs", async ({ page }) => {
   const verifyPrivacy = await watchPrivacy(page);
-  await page.goto("/sell/submit"); await page.getByRole("button", { name: "Add a raw card", exact: false }).click(); await rawFields(page);
+  await page.goto("/sell/manual"); await page.getByRole("button", { name: "Add a raw card", exact: false }).click(); await rawFields(page);
   const front = page.getByLabel("Front card photo (optional)", { exact: true });
   await front.setInputFiles({ name: "demo.gif", mimeType: "image/gif", buffer: Buffer.from("demo") }); await expect(page.locator("#front-error")).toContainText("JPEG, PNG or WebP");
   await front.setInputFiles({ name: "oversized.png", mimeType: "image/png", buffer: Buffer.alloc(10 * 1024 * 1024 + 1) }); await expect(page.locator("#front-error")).toContainText("10 MB");
@@ -183,7 +184,7 @@ test("image selection validates types/sizes, handles replacements/removal and re
 
 test("corrupt photo replacement clears the previous file error before loading and revokes object URLs", async ({ page }) => {
   const verifyPrivacy = await watchPrivacy(page);
-  await page.goto("/sell/submit");
+  await page.goto("/sell/manual");
   await page.getByRole("button", { name: "Add a raw card", exact: false }).click();
   const front = page.getByLabel("Front card photo (optional)", { exact: true });
   const preview = page.getByRole("img", { name: /Front card photo, selected locally/ });
@@ -231,7 +232,7 @@ test("corrupt photo replacement clears the previous file error before loading an
 
 test("clear confirmation supports keyboard, cancel, focus return and clears all draft/contact/photo state", async ({ page }) => {
   const verifyPrivacy = await watchPrivacy(page);
-  await page.goto("/sell/submit"); await page.getByRole("button", { name: "Add a raw card", exact: false }).click(); await rawFields(page); await page.getByRole("button", { name: "Save card", exact: true }).click();
+  await page.goto("/sell/manual"); await page.getByRole("button", { name: "Add a raw card", exact: false }).click(); await rawFields(page); await page.getByRole("button", { name: "Save card", exact: true }).click();
   await nextReview(page); await nextContact(page); await contactFields(page);
   const clear = page.getByRole("button", { name: "Clear submission", exact: true }); await clear.click();
   const dialog = page.getByRole("dialog"); await expect(dialog).toBeVisible(); await expect(dialog.getByRole("button", { name: "Keep editing", exact: true })).toBeFocused();

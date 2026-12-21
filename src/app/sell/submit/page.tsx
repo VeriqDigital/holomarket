@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { SubmissionWorkflow } from "@/components/seller/submission-workflow";
+import { CollectionWorkflow } from "@/components/seller/collection-workflow";
 
 export const metadata: Metadata = {
   title: "Prepare a Seller Submission | Holo Market Preview",
   description:
-    "Prepare and review a temporary demonstration of raw and graded card submissions. Use fictional contact details. Nothing is sent, uploaded or saved.",
+    "Prepare and review a temporary demonstration of collection CSV selection. Use fictional contact details. Nothing is sent, uploaded or saved.",
 };
 export default function Submit() {
   return (
@@ -18,12 +18,12 @@ export default function Submit() {
         <span aria-current="page">Submission preview</span>
       </nav>
       <p className="eyebrow">Seller portal · Frontend preview</p>
-      <h1>Prepare your card list.</h1>
+      <h1>Prepare your collection.</h1>
       <p className="page-intro">
-        Add, review and refine. Explore the submission interface with fictional
-        information.
+        Select a sample DeckTradr or Collectr CSV export and review your details locally.
       </p>
-      <SubmissionWorkflow />
+      <CollectionWorkflow />
+      <p className="seller-notice">Manual entry is a secondary prototype pending client confirmation. <Link className="text-link" href="/sell/manual">Explore manual card entry →</Link></p>
     </div>
   );
 }

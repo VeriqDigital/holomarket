@@ -1,5 +1,10 @@
 # Brand Guide — Holo Market
 
+## December 20, 2026 font and asset confirmation
+
+Client confirmed Matcha Home as the existing brand font. Font files and web usage rights are pending. Retain the current self-hosted Lilita One and Barlow Semi Condensed until both are supplied; do not download or substitute unlicensed files. Additional brand assets and physical storefront photographs remain pending. Option C composition, logo and visual identity remain approved and unchanged in direction.
+
+
 The visual and verbal source of truth; exact font and palette are provisional until approved.
 
 **Canonical direction — Option C (selected by Dominick December 20, 2026).** Design exploration is complete. Extend this system across storefront and seller routes: dark charcoal/forest surfaces, wide retail containers, restrained diagonal graphics/gradients, thin borders, mint interaction accents and flyer-inspired display type. Keep the official logo unchanged and preserve the approved homepage composition. Individual visual details may still be refined. Approved Pokémon product photography and the exact licensed flyer font remain outstanding; retain clearly labeled original placeholders and the existing two self-hosted provisional families. Earlier A/B and comparison notes below remain historical where they conflict. See ALTERNATIVE_DESIGN_C.md and MILESTONE_2_REVIEW.md.

@@ -41,15 +41,16 @@ for (const width of [320, 375, 768, 1024, 1440, 1920]) {
 }
 
 test("URL filters, sorting, search, clear, empty states and browser history", async ({ page }) => {
-  await page.goto("/shop");
+  await page.goto("/shop?game=pokemon");
   await expect(page.locator(".product-card")).toHaveCount(21);
   await page.getByRole("searchbox", { name: "Search products", exact: true }).fill("grove");
   await page.getByRole("button", { name: "Apply filters" }).click();
   await expect(page).toHaveURL(/q=grove/); await expect(page.locator(".product-card")).toHaveCount(3);
   await page.getByRole("combobox", { name: "Category", exact: true }).selectOption("singles");
   await page.getByRole("button", { name: "Apply filters" }).click();
-  await expect(page.locator(".product-card")).toHaveCount(1); await expect(page.getByRole("combobox", { name: "Raw condition", exact: true })).toBeVisible();
+  await expect(page.locator(".product-card")).toHaveCount(1); await expect(page.getByRole("combobox", { name: "Condition", exact: true })).toBeVisible();
   await page.getByRole("searchbox", { name: "Search products", exact: true }).fill("");
+  await page.getByRole("combobox", { name: "Game", exact: true }).selectOption("pokemon");
   await page.getByLabel("Min", { exact: true }).fill("5"); await page.getByLabel("Max", { exact: true }).fill("30");
   await page.getByLabel("Available samples only").check();
   await page.getByRole("combobox", { name: "Sort by", exact: true }).selectOption("price-desc");
@@ -58,12 +59,12 @@ test("URL filters, sorting, search, clear, empty states and browser history", as
   const prices = await page.locator(".product-price").allTextContents(); expect(prices).toEqual(["$27.99", "$18.00", "$9.50"]);
   await page.reload(); await expect(page.getByLabel("Max", { exact: true })).toHaveValue("30");
   await page.getByRole("link", { name: "Clear all filters", exact: true }).click();
-  await expect(page).toHaveURL(/\/shop$/); await expect(page.locator(".product-card")).toHaveCount(21);
+  await expect(page).toHaveURL(/\/shop$/); await expect(page.locator(".product-card")).toHaveCount(24);
   await page.goBack(); await expect(page.locator(".product-card")).toHaveCount(3);
-  await page.goForward(); await expect(page.locator(".product-card")).toHaveCount(21);
+  await page.goForward(); await expect(page.locator(".product-card")).toHaveCount(24);
   await page.goto("/shop?q=not-a-real-sample"); await expect(page.getByRole("heading", { name: "No samples found." })).toBeVisible(); await page.screenshot({ path: "qa/artifacts/shop-empty-1280.png", fullPage: true });
-  await page.goto("/collections/graded?company=BGS&grade=10"); await expect(page.locator(".product-card")).toHaveCount(3); await expect(page.getByRole("combobox", { name: "Raw condition", exact: true })).toHaveCount(0);
-  await page.goto("/collections/sealed?category=singles&condition=Near+mint"); await expect(page.locator(".product-card")).toHaveCount(7); await expect(page.getByRole("combobox", { name: "Raw condition", exact: true })).toHaveCount(0); await expect(page.getByRole("combobox", { name: "Illustrative grade", exact: true })).toHaveCount(0);
+  await page.goto("/collections/graded?company=BGS&grade=10"); await expect(page.locator(".product-card")).toHaveCount(3); await expect(page.getByRole("combobox", { name: "Condition", exact: true })).toHaveCount(0);
+  await page.goto("/collections/sealed?category=singles&condition=Near+mint"); await expect(page.locator(".product-card")).toHaveCount(8); await expect(page.getByRole("combobox", { name: "Condition", exact: true })).toHaveCount(0); await expect(page.getByRole("combobox", { name: "Illustrative grade", exact: true })).toHaveCount(0);
   await page.getByRole("search").getByLabel("Search the store").fill("002/200"); await page.getByRole("button", { name: "Search products", exact: true }).click();
   await expect(page.locator(".product-card")).toHaveCount(1); await expect(page.locator(".product-card")).toContainText("Single card · Sample A");
 });

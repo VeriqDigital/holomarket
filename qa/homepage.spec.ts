@@ -42,7 +42,7 @@ test("homepage shopping paths, featured filters and seller information", async (
   await page.getByRole("link", { name: "Browse sample singles", exact: true }).click();
   await expect(page).toHaveURL(/\/collections\/singles$/);
   await page.goto("/");
-  await page.getByRole("button", { name: "Graded slabs", exact: true }).click();
+  await page.getByRole("button", { name: "Slabs", exact: true }).click();
   await expect(page.locator(".product-card")).toHaveCount(2);
   await expect(page.locator(".product-card").first()).toContainText("Illustrative grade");
   await page.getByRole("button", { name: "All samples", exact: true }).click();

@@ -22,7 +22,7 @@ export function ProductCard({ product }: { product: Product }) {
         <span className="image-caption">Illustrated placeholder</span>
       </Link>
       <div className="product-meta">
-        <p className="product-category">{categoryLabels[product.category]}</p>
+        <p className="product-category">{product.game.name} · {categoryLabels[product.category]}</p>
         <h3>
           <Link href={`/shop/${product.handle}`}>{product.title}</Link>
         </h3>
