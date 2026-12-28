@@ -3,6 +3,7 @@ import { Brand } from "./brand";
 import { navigation, site } from "@/lib/site-config";
 
 import { BusinessDetails } from "./business-details";
+import { dataMode } from '@/lib/shopify/server';
 
 export function Footer() {
   return (
@@ -27,7 +28,7 @@ export function Footer() {
         </div>
         <div className="footer-bottom">
           <span>Holo Market · {site.address.locality}</span>
-          <span>Storefront preview · Demo catalog only</span>
+          <span>{dataMode() === 'mock' ? 'Storefront preview · Demo catalog only' : 'Shopify catalog preview · Checkout disabled'}</span>
           <Link href="#top">Back to top ↑</Link>
         </div>
       </div>

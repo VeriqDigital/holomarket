@@ -17,6 +17,8 @@ import {
 } from "@/lib/catalog/query";
 import { ProductCard } from "./product-card";
 import { FilterPanel } from "./filter-panel";
+import { dataMode } from '@/lib/shopify/server';
+import { LiveCatalog } from './live-catalog';
 
 export function CatalogBrowser({
   params,
@@ -25,6 +27,7 @@ export function CatalogBrowser({
   params: SearchParams;
   collection?: Category;
 }) {
+  if (dataMode() === 'shopify') return <LiveCatalog params={params} collection={collection} />;
   const state = readCatalogState(params, collection);
   const options = catalogOptions(products, state);
   const visible = queryProducts(products, state);

@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
+import { dataMode } from '@/lib/shopify/server';
 import { getProduct, listProducts, formatPrice } from "@/lib/catalog/mock";
 import { categoryLabels } from "@/lib/catalog/model";
 import { ProductCard } from "@/components/catalog/product-card";
@@ -11,6 +12,7 @@ export async function generateMetadata({
 }: {
   params: Promise<{ handle: string }>;
 }): Promise<Metadata> {
+  if (dataMode() === 'shopify') return { title: 'Product | Holo Market' };
   const product = getProduct((await params).handle);
   if (!product) notFound();
   return {
@@ -20,9 +22,15 @@ export async function generateMetadata({
 }
 export default async function ProductDetail({
   params,
+  searchParams,
 }: {
   params: Promise<{ handle: string }>;
+  searchParams: Promise<{ variant?: string }>;
 }) {
+  if (dataMode() === 'shopify') {
+    const variant = (await searchParams).variant;
+    redirect(`/products/${encodeURIComponent((await params).handle)}${typeof variant === 'string' && /^\d{1,30}$/.test(variant) ? `?variant=${variant}` : ''}`);
+  }
   const product = getProduct((await params).handle);
   if (!product) notFound();
   const attributes = [

@@ -1,4 +1,12 @@
-# Holo Market - Milestone 3.5 requirements alignment
+# Holo Market — Milestone 4 Shopify integration
+
+Milestone 4 adds an explicit server-configured Shopify catalog and cart alongside the preserved mock storefront. Checkout remains disabled by default. No deployment, merge or Shopify administration is included.
+
+Read [Shopify discovery](docs/SHOPIFY_DISCOVERY.md) and [Milestone 4 review](docs/MILESTONE_4_REVIEW.md) for verified product/metafield mappings, pagination and filter scope, cookie persistence, security, validation and remaining checks. `.env.example` lists non-secret configuration. Keep the private token only in the ignored `.env.local`; never use a `NEXT_PUBLIC_` credential. `STOREFRONT_DATA_MODE=mock` is the default; choose `shopify` explicitly for a local live-data preview. Keep `SHOPIFY_CHECKOUT_ENABLED=false`.
+
+Read-only discovery: `node --env-file=.env.local scripts/shopify-discovery.mjs --details`. Normal lint/typecheck/unit/build/browser commands below remain applicable. Live browser smoke is separately opt-in and read-only; see the review for environment overrides.
+
+## Historical Milestone 3.5 requirements alignment
 
 Dominick selected Alternative Design C on **December 20, 2026**. Design exploration is complete; C is the canonical foundation, with details open to refinement. Milestone 2 was merged via PR #4. Milestone 3.5 aligns the existing frontend with newly confirmed client requirements. No merge or deployment is included.
 

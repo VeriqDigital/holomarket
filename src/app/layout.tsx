@@ -9,6 +9,9 @@ import { site } from "@/lib/site-config";
 import { Header } from "@/components/layout/header";
 import { Footer } from "@/components/layout/footer";
 import { CartProvider } from "@/components/cart/cart-provider";
+import { ShopifyCartProvider } from '@/components/cart/shopify-cart-provider';
+import { dataMode } from '@/lib/shopify/server';
+export const dynamic = 'force-dynamic';
 export const metadata: Metadata = {
   title: "Holo Market — Cards & Collectibles in Lisle, IL | Storefront Preview",
   description: site.description,
@@ -21,10 +24,11 @@ export const metadata: Metadata = {
 export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
+  const Provider = dataMode() === 'shopify' ? ShopifyCartProvider : CartProvider;
   return (
     <html lang="en">
       <body>
-        <CartProvider>
+        <Provider>
           <div id="top">
             <a className="skip-link" href="#main">
               Skip to content
@@ -35,7 +39,7 @@ export default function RootLayout({
             </main>
             <Footer />
           </div>
-        </CartProvider>
+        </Provider>
       </body>
     </html>
   );

@@ -470,3 +470,6 @@ button:disabled { opacity: .65; cursor: not-allowed; transform: none; }
 }
 @media (min-width: 1200px) { .footer-main { grid-template-columns: 280px 1fr 220px; } }
 .seller-home-link { width: 100%; padding-inline: 17px; justify-content: space-between; gap: 12px; color: var(--mint); font-size: 16px; }
+/* Preserve the existing media composition when Shopify has no product image. */
+.live-image-placeholder { min-height: 280px; width: 100%; display: grid; place-items: center; padding: 2rem; color: var(--muted, #bfcec2); border: 1px solid #405a49; text-align: center; }
+.detail-copy select { max-width: 100%; }

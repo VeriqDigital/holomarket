@@ -1,5 +1,11 @@
 # Project Decisions Log — Holo Market
 
+## 2026-12-27 — Milestone 4 Storefront integration and verified BLSTR fields
+
+Source: current user milestone brief and follow-up Shopify publication/metafield inspection. Implement explicit mock/Shopify modes, canonical live /products/[handle], server-only private Storefront transport, cursor catalog, authoritative Shopify cart and a disabled-by-default checkout handoff. Preserve Option C and seller privacy. No Admin/BLSTR API or settings/publication changes by the agent.
+
+The user manually enabled HM1 for Crimson Invasion; read-only probes subsequently show sealed and Yanmega single records. FEATURED's real handle is frontpage and it is currently empty. Confirmed unplugged fields: set_name, card_game, card_number, language, sealed_product_type are public; references resolve to verified name fields. Product-level condition/finish lists are not purchasable availability; selectedOptions wins. Never query extended_data pending review. No inferred grade/language/card number for missing fields. Metadata filters are explicitly current-page scoped pending verified whole-catalog filtering support. See SHOPIFY_DISCOVERY and MILESTONE_4_REVIEW for evidence and remaining gates. This supersedes earlier integration deferral only; deployment, checkout activation and merchant administration remain separate decisions.
+
 ## 2026-12-21 — Milestone 3.5 client requirements alignment
 
 Source: user-supplied milestone brief reporting December 20 client confirmation. Current priority supersedes the earlier Milestone 3 priority below; historical decisions are preserved.

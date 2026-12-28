@@ -1,5 +1,9 @@
 # Project Brief — Holo Market
 
+## Current alignment — Milestone 4 (December 27, 2026)
+
+Current user authorization supersedes earlier integration deferrals: implement Shopify Storefront API on `feature/shopify-integration`, preserving Option C, mock mode and seller workflows. No merge, deployment, Shopify administration/publication changes, BLSTR API or checkout activation. Discovery initially returned zero products; after merchant publication changes two products are now visible. Confirmed `unplugged` public merchandising fields are mapped; condition/finish use variant selectedOptions exclusively. `extended_data` remains private and unqueried. See SHOPIFY_DISCOVERY.md and MILESTONE_4_REVIEW.md for scope, architecture, limitations and validation. Earlier milestone records below remain historical.
+
 ## Current alignment — Milestone 3.5 (December 21, 2026)
 
 This section supersedes conflicting earlier status and unknowns below; milestone records remain historical. Implement the client requirements supplied December 20 while preserving Option C. Current games: Pokémon and Dragon Ball Z. Planned only: Naruto, One Piece, Riftbound. Customer categories: Singles, Slabs, Sealed; retain /collections/graded for compatibility. Store hours, temporary phone and confirmed profiles are centralized in src/lib/site-config. See CONTENT for facts and MILESTONE_3_5_REVIEW.md for scope and validation.
