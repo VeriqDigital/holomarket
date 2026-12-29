@@ -8,7 +8,8 @@ for (const width of [320, 375, 768, 1024, 1440, 1920]) {
         await page.goto(`/products/${handle}?variant=69126062440668`);
         await expect(page.getByRole('heading', { level: 1 })).toHaveText('Crimson Invasion Booster Pack');
         await expect(page.locator('.detail-price')).toHaveText('$25.00');
-        await expect(page.getByLabel('Choose variant')).toHaveValue('gid://shopify/ProductVariant/69126062440668');
+        await expect(page.getByLabel('Choose variant')).toHaveCount(0);
+        await expect(page.locator('.availability')).toContainText(/\d+ in stock|Stock quantity not provided/);
         await expect(page.getByText('No description has been provided for this product.')).toBeVisible();
         await expect(page.getByRole('button', { name: 'Add to Cart', exact: true })).toBeEnabled();
         await expect.poll(() => page.locator('.detail-media img').evaluate(img => (img as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
@@ -46,7 +47,9 @@ test('live links, filters, redirects, missing handles and empty collections are 
     await page.goto('/collections/singles?condition=Damaged&available=1');
     await expect(page.getByRole('heading', { name: 'No products available.' })).toBeVisible();
     await page.goto('/products/yanmega-ex-228-182-sv10-destined-rivals-228-182?variant=68759670882524');
-    await expect(page.getByLabel('Choose variant')).toContainText('Finish: Holofoil · Card Condition: Near Mint');
+    await expect(page.getByLabel('Choose variant')).toHaveCount(0);
+    await expect(page.locator('.product-attributes').first()).toContainText('Holofoil');
+    await expect(page.locator('.product-attributes').first()).toContainText('Near Mint');
     await expect(page.locator('.detail-price')).toHaveText('$12.00');
     await expect(page.locator('.product-attributes').last()).toContainText('228/182');
     await page.goto('/collections/graded');

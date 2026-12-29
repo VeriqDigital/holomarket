@@ -1,0 +1,74 @@
+// Node preload used ONLY by run-browser-qa.mjs's explicit fixture invocation.
+// The application has no test endpoint, environment bypass or alternate transport.
+// Every Shopify request is intercepted, including unrecognized operations.
+import { randomUUID } from 'node:crypto';
+if (process.env.QA_SHOPIFY_FIXTURES !== '1' || process.env.SHOPIFY_STOREFRONT_PRIVATE_TOKEN !== 'synthetic-qa-token' || process.env.SHOPIFY_CHECKOUT_ENABLED !== 'false')
+    throw new Error('Shopify fixture preload requires isolated synthetic configuration.');
+
+const pageInfo = { hasNextPage: false, endCursor: null };
+const money = amount => ({ amount: Number(amount).toFixed(2), currencyCode: 'USD' });
+const image = { url: 'https://cdn.shopify.com/s/files/synthetic-qa.png', altText: 'Synthetic product illustration', width: 400, height: 450 };
+const variant = (id, quantityAvailable, extras = {}) => ({
+    id: `gid://shopify/ProductVariant/${id}`, title: 'Synthetic variant',
+    selectedOptions: [{ name: 'Finish', value: 'Holofoil' }, { name: 'Card Condition', value: 'Near Mint' }],
+    price: money(12), availableForSale: true, currentlyNotInStock: false, quantityAvailable, image, ...extras,
+});
+const product = (handle, title, variants) => ({
+    id: `gid://shopify/Product/${variants[0].id.split('/').at(-1)}`, handle, title,
+    productType: 'Card Singles', vendor: 'Synthetic QA', description: 'Synthetic fixture, never live inventory.',
+    availableForSale: variants.some(v => v.availableForSale), priceRange: { minVariantPrice: variants[0].price, maxVariantPrice: variants[0].price },
+    featuredImage: image, options: [], variants: { nodes: variants, pageInfo }, collections: { nodes: [] }, metafields: [],
+});
+const products = [
+    product('qa-single', 'Synthetic single with a longer collectible product name', [variant(101, 4)]),
+    product('qa-default', 'Synthetic sealed pack', [variant(102, 1, { selectedOptions: [{ name: 'Title', value: 'Default Title' }], price: money(25), image: null })]),
+    product('qa-unknown', 'Synthetic unknown inventory', [variant(103, null)]),
+    product('qa-oversell', 'Synthetic available to order', [variant(104, -2, { currentlyNotInStock: true })]),
+    product('qa-multiple', 'Synthetic multiple variants', [variant(105, 5), variant(106, 1, { price: money(6), selectedOptions: [{ name: 'Card Condition', value: 'Damaged' }] }), variant(107, 0, { availableForSale: false })]),
+    product('qa-no-image', 'Synthetic missing image', [variant(108, 3, { image: null })]),
+    product('qa-positive-oversell', 'Synthetic positive stock with overselling', [variant(109, 2)]),
+];
+products.at(-2).featuredImage = null;
+const carts = new Map();
+const originalFetch = globalThis.fetch;
+globalThis.fetch = async (input, init) => {
+    const url = new URL(typeof input === 'string' || input instanceof URL ? input : input.url);
+    if (!url.hostname.endsWith('.myshopify.com')) return originalFetch(input, init);
+    if (url.href !== 'https://ja9gnx-wq.myshopify.com/api/2026-10/graphql.json') throw new Error('Unexpected synthetic Shopify URL');
+    const { query, variables = {} } = JSON.parse(init.body);
+    const connection = nodes => ({ nodes, pageInfo });
+    let data;
+    if (query.startsWith('query Product(')) data = { product: products.find(p => p.handle === variables.handle) ?? null };
+    else if (query.startsWith('query Catalog(')) data = { products: connection(products) };
+    else if (query.startsWith('query Collection(')) data = { collection: { products: connection([]) } };
+    else if (query.startsWith('query Cart(')) data = { cart: carts.get(variables.id) ?? null };
+    else if (/^mutation (Create|Add|Update|Remove)\(/.test(query)) {
+        let cart = carts.get(variables.cartId);
+        if (!cart && query.startsWith('mutation Create(')) {
+            cart = { id: `gid://shopify/Cart/${randomUUID()}?key=synthetic`, checkoutUrl: 'https://ja9gnx-wq.myshopify.com/cart/c/synthetic', totalQuantity: 0, cost: {}, lines: connection([]) };
+        }
+        if (!cart) throw new Error('Unknown synthetic cart');
+        const warnings = [];
+        if (variables.lineIds) cart.lines.nodes = cart.lines.nodes.filter(line => !variables.lineIds.includes(line.id));
+        for (const inputLine of variables.lines ?? variables.input?.lines ?? []) {
+            let line = cart.lines.nodes.find(line => inputLine.id ? line.id === inputLine.id : line.merchandise.id === inputLine.merchandiseId);
+            if (!line) {
+                const parent = products.find(p => p.variants.nodes.some(v => v.id === inputLine.merchandiseId));
+                if (!parent) throw new Error('Unknown synthetic variant');
+                line = { id: `gid://shopify/CartLine/${randomUUID()}`, quantity: 0, cost: {}, merchandise: { ...parent.variants.nodes.find(v => v.id === inputLine.merchandiseId), product: { handle: parent.handle, title: parent.title, featuredImage: parent.featuredImage } } };
+                cart.lines.nodes.push(line);
+            }
+            const requested = inputLine.quantity + (inputLine.merchandiseId ? line.quantity : 0);
+            const v = line.merchandise;
+            const permitsOversell = v.currentlyNotInStock || v.id.endsWith('/109');
+            line.quantity = v.quantityAvailable === null || permitsOversell ? requested : Math.min(requested, v.quantityAvailable);
+            if (line.quantity !== requested) warnings.push({ code: 'MERCHANDISE_NOT_ENOUGH_STOCK', target: line.id });
+            line.cost.totalAmount = money(line.quantity * Number(v.price.amount));
+        }
+        cart.totalQuantity = cart.lines.nodes.reduce((sum, line) => sum + line.quantity, 0);
+        cart.cost = { subtotalAmount: money(cart.lines.nodes.reduce((sum, line) => sum + Number(line.cost.totalAmount.amount), 0)), totalAmount: money(cart.lines.nodes.reduce((sum, line) => sum + Number(line.cost.totalAmount.amount), 0)) };
+        carts.set(cart.id, cart);
+        data = { result: { cart, warnings, userErrors: [] } };
+    } else throw new Error('Unrecognized synthetic Shopify operation');
+    return Response.json({ data });
+};

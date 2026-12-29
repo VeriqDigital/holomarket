@@ -65,6 +65,8 @@ These scripts issue fixed read-only operations, validate the store and handle, a
 
 ## Remaining manual checks
 
+December 28 user report: both sample products' images, prices, availability and applicable metadata display correctly; live cart additions/quantity updates, Shopify quantity reductions on excess requests, subtotals and disabled checkout were manually verified. The agent's follow-up remains read-only and verified `currentlyNotInStock: false` with `quantityAvailable: 4` for Crimson Invasion. These stock values are observations, not promises. Multi-variant, unknown-stock and overselling cases are covered by synthetic regression fixtures, not claimed as live discoveries. See MILESTONE_4_REVIEW.md for the focused UX changes and Storefront inventory-policy limitation.
+
 The merchant should review HM1 publication for additional intended inventory, and FEATURED membership, without assuming all products should be published. No automated change is provided. Repeat discovery after changes. Verify multivariant records when published, null metadata where expected, QR scanning with physical labels, BLSTR sync timing, removal/out-of-stock behavior and cart permissions in a controlled development review. The real QR domain/variant parameters and production checkout URL domain remain unverified. Real-world QR codes and labels were untouched.
 
 API references consulted: [Product](https://shopify.dev/docs/api/storefront/latest/queries/product), [Products and cursor pagination](https://shopify.dev/docs/api/storefront/latest/queries/products), [Collection filters](https://shopify.dev/docs/api/storefront/latest/objects/Collection), [Cart](https://shopify.dev/docs/api/storefront/latest/objects/Cart).

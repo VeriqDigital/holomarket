@@ -3,6 +3,7 @@ import { spawn } from "node:child_process";
 import { once } from "node:events";
 import { existsSync } from "node:fs";
 import { resolve } from "node:path";
+import { pathToFileURL } from 'node:url';
 import { setTimeout as delay } from "node:timers/promises";
 import { createServer } from "node:net";
 
@@ -15,7 +16,10 @@ await new Promise((resolveReady, reject) => {
   probe.listen(port, () => probe.close(resolveReady));
 });
 
-const server = spawn(process.execPath, [resolve("node_modules/next/dist/bin/next"), "start", "--port", String(port)], { stdio: "inherit" });
+const fixtures = process.env.QA_SHOPIFY_FIXTURES === '1';
+if (fixtures && process.env.QA_SHOPIFY_MODE === '1') throw new Error('Fixture QA and read-only live QA must run separately.');
+const serverEnv = fixtures ? { ...process.env, STOREFRONT_DATA_MODE: 'shopify', SHOPIFY_CHECKOUT_ENABLED: 'false', SHOPIFY_STORE_DOMAIN: 'ja9gnx-wq.myshopify.com', SHOPIFY_STOREFRONT_API_VERSION: '2026-10', SHOPIFY_STOREFRONT_PRIVATE_TOKEN: 'synthetic-qa-token' } : process.env;
+const server = spawn(process.execPath, [...(fixtures ? ['--import', pathToFileURL(resolve('scripts/shopify-qa-fixture.mjs')).href] : []), resolve("node_modules/next/dist/bin/next"), "start", "--port", String(port)], { stdio: "inherit", env: serverEnv });
 let runner;
 const stopChildren = () => { runner?.kill(); server.kill(); };
 process.once("SIGINT", stopChildren);

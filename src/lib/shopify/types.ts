@@ -25,6 +25,7 @@ export type Variant = {
     }[];
     price: Money;
     availableForSale: boolean;
+    currentlyNotInStock: boolean;
     quantityAvailable: number | null;
     image: ShopifyImage | null;
 };
@@ -77,6 +78,7 @@ export type ShopifyCart = {
             product: {
                 handle: string;
                 title: string;
+                featuredImage: ShopifyImage | null;
             };
         };
     }>;

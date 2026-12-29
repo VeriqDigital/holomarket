@@ -1,5 +1,9 @@
 # Project Decisions Log — Holo Market
 
+## 2026-12-28 — PR #7 inventory and cart UX follow-up
+
+Source: user-reported successful manual live Shopify test and focused follow-up request. Status: implemented for review on the existing `feature/shopify-integration` branch. Display actual variant stock, handle unknown/backorder stock, default quantity controls to known inventory, restore cart thumbnails/content hierarchy, hide redundant single-variant selectors and reconcile Shopify warnings with returned quantities. Storefront does not expose positive-stock inventory policy; an explicit Request more path preserves Shopify validation and permitted overselling without Admin access. Checkout remains disabled. No Shopify products, stock or settings changed. Preserve Option C, mock mode, seller workflows and credential/cookie boundaries. Full-catalog filtering and automatic HM1 publication are deferred to the next milestone. See MILESTONE_4_REVIEW.md for behavior, user-reported live-cart evidence and regression results.
+
 ## 2026-12-27 — Milestone 4 Storefront integration and verified BLSTR fields
 
 Source: current user milestone brief and follow-up Shopify publication/metafield inspection. Implement explicit mock/Shopify modes, canonical live /products/[handle], server-only private Storefront transport, cursor catalog, authoritative Shopify cart and a disabled-by-default checkout handoff. Preserve Option C and seller privacy. No Admin/BLSTR API or settings/publication changes by the agent.

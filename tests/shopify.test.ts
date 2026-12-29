@@ -3,13 +3,15 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { mapProduct, selectVariant, safeImageUrl } from '../src/lib/shopify/mapping.ts';
 import { createCatalog, catalogVariables, filterPage, type Execute } from '../src/lib/shopify/catalog.ts';
-import { createCartService, publicCart, validCheckoutUrl, validateOperation } from '../src/lib/shopify/cart.ts';
+import { cartMessage, createCartService, publicCart, validCheckoutUrl, validateOperation } from '../src/lib/shopify/cart.ts';
+import { inventory, quantityLimit } from '../src/lib/shopify/inventory.ts';
+import { variantFields, cartFields, cartCreate, cartAdd, cartUpdate, cartRemove } from '../src/lib/shopify/queries.ts';
 import { storefront, validateConfig } from '../src/lib/shopify/transport.ts';
 import type { ShopifyProduct, ShopifyCart } from '../src/lib/shopify/types.ts';
 const pageInfo = { hasNextPage: false, endCursor: null };
-const variant = { id: 'gid://shopify/ProductVariant/1', title: 'Synthetic variant', selectedOptions: [{ name: 'Finish', value: 'Holofoil' }, { name: 'Card Condition', value: 'Near Mint' }], price: { amount: '12.34', currencyCode: 'USD' }, availableForSale: true, quantityAvailable: 2, image: null };
+const variant = { id: 'gid://shopify/ProductVariant/1', title: 'Synthetic variant', selectedOptions: [{ name: 'Finish', value: 'Holofoil' }, { name: 'Card Condition', value: 'Near Mint' }], price: { amount: '12.34', currencyCode: 'USD' }, availableForSale: true, currentlyNotInStock: false, quantityAvailable: 2, image: null };
 const product: ShopifyProduct = { id: 'gid://shopify/Product/1', handle: 'synthetic-single', title: 'Synthetic single', productType: 'Card Singles', vendor: 'Synthetic Game', description: '', availableForSale: true, priceRange: { minVariantPrice: variant.price, maxVariantPrice: variant.price }, featuredImage: null, options: [{ name: 'Finish', values: ['Holofoil'] }, { name: 'Card Condition', values: ['Near Mint', 'Damaged'] }], variants: { nodes: [variant, { ...variant, id: 'gid://shopify/ProductVariant/2', availableForSale: false, quantityAvailable: 0, selectedOptions: [{ name: 'Finish', value: 'Holofoil' }, { name: 'Card Condition', value: 'Damaged' }], price: { amount: '4.50', currencyCode: 'USD' } }], pageInfo }, collections: { nodes: [{ title: 'Singles', handle: 'singles' }] } };
-const cart: ShopifyCart = { id: 'gid://shopify/Cart/synthetic?key=synthetic', checkoutUrl: 'https://ja9gnx-wq.myshopify.com/cart/c/synthetic', totalQuantity: 1, cost: { subtotalAmount: variant.price, totalAmount: variant.price }, lines: { nodes: [{ id: 'gid://shopify/CartLine/1', quantity: 1, cost: { totalAmount: variant.price }, merchandise: { ...variant, product: { handle: product.handle, title: product.title } } }], pageInfo } };
+const cart: ShopifyCart = { id: 'gid://shopify/Cart/synthetic?key=synthetic', checkoutUrl: 'https://ja9gnx-wq.myshopify.com/cart/c/synthetic', totalQuantity: 1, cost: { subtotalAmount: variant.price, totalAmount: variant.price }, lines: { nodes: [{ id: 'gid://shopify/CartLine/1', quantity: 1, cost: { totalAmount: variant.price }, merchandise: { ...variant, product: { handle: product.handle, title: product.title, featuredImage: null } } }], pageInfo } };
 const fake = (handler: (query: string, variables?: Record<string, unknown>) => unknown): Execute => async <T>(query: string, variables?: Record<string, unknown>) => handler(query, variables) as T;
 test('Shopify single mapping preserves options, selling prices, unavailability and absence of metadata/media/description', () => {
     const mapped = mapProduct(product);
@@ -169,4 +171,77 @@ test('private config stays behind server-only boundary; checkout default and coo
     assert.match(actions, /if \(!checkoutEnabled\(\)\)\s+return/);
     for (const path of ['src/components/cart/shopify-cart-provider.tsx', 'src/components/catalog/live-product-detail.tsx', 'src/components/home/catalog-preview.tsx'])
         assert.doesNotMatch(readFileSync(path, 'utf8'), /SHOPIFY_STOREFRONT_PRIVATE_TOKEN|NEXT_PUBLIC_/);
+});
+
+test('variant inventory displays known quantities without inventing unknown counts or oversell policies', () => {
+    assert.equal(inventory(variant).label, 'Available · 2 in stock');
+    assert.equal(inventory({ ...variant, quantityAvailable: null }).label, 'Available · Stock quantity not provided');
+    assert.equal(quantityLimit({ ...variant, quantityAvailable: null }), 99);
+    for (const quantityAvailable of [0, -4]) {
+        const backorder = { ...variant, quantityAvailable, currentlyNotInStock: true };
+        assert.equal(quantityLimit(backorder), 99);
+        assert.match(inventory(backorder).label, /Available to order · Currently out of stock · 0 in stock/);
+    }
+    assert.equal(quantityLimit({ ...variant, quantityAvailable: 0 }), 99);
+    assert.equal(quantityLimit({ ...variant, availableForSale: false }), 0);
+    assert.match(inventory({ ...variant, availableForSale: false }).label, /Unavailable/);
+    for (const quantityAvailable of [NaN, Infinity, 1.2]) assert.equal(inventory({ ...variant, quantityAvailable }).quantity, null);
+});
+
+test('quantity defaults respect remaining stock and the 99 operation boundary; explicit larger requests reach Shopify', () => {
+    assert.equal(quantityLimit(variant), 2);
+    assert.equal(quantityLimit(variant, 1), 1);
+    assert.equal(quantityLimit(variant, 2), 0);
+    assert.equal(quantityLimit(variant, 3), 0);
+    assert.equal(quantityLimit(variant, 3, true), 99);
+    assert.equal(quantityLimit({ ...variant, quantityAvailable: 120 }), 99);
+    assert.equal(quantityLimit({ ...variant, availableForSale: false }, 0, true), 0);
+    assert.doesNotThrow(() => validateOperation({ action: 'add', id: variant.id, quantity: 99 }));
+});
+
+test('cart quantity reconciliation compares requested totals with returned line quantities even without warnings', async () => {
+    const service = createCartService(fake(query => query.includes('query Cart') ? { cart } : { result: { cart, userErrors: [] } }));
+    const result = await service(cart.id, { action: 'add', id: variant.id, quantity: 2 });
+    assert.match(result.message, /requested 3 total; 1 in your cart/);
+    assert.doesNotMatch(result.message, /insufficient|out of stock/);
+    const update = await service(cart.id, { action: 'update', id: cart.lines.nodes[0].id, quantity: 4 });
+    assert.match(update.message, /requested 4 total; 1 in your cart/);
+    const removed = { ...cart, lines: { nodes: [], pageInfo } };
+    assert.match(cartMessage(cart, removed, { action: 'update', id: cart.lines.nodes[0].id, quantity: 4 }), /0 in your cart/);
+});
+
+test('only verified inventory warnings establish reasons and target the affected item', () => {
+    const operation = { action: 'add' as const, id: variant.id, quantity: 1 };
+    for (const [code, reason] of [['MERCHANDISE_NOT_ENOUGH_STOCK', /insufficient stock/], ['MERCHANDISE_OUT_OF_STOCK', /is out of stock/]] as const) {
+        const message = cartMessage(null, cart, operation, [{ code, target: cart.lines.nodes[0].id }]);
+        assert.match(message, reason);
+        assert.match(message, /Synthetic single/);
+        assert.doesNotMatch(message, /adjusted|gid:\/\//);
+    }
+    const otherLine = { ...cart.lines.nodes[0], id: 'gid://shopify/CartLine/2', merchandise: { ...cart.lines.nodes[0].merchandise, id: 'gid://shopify/ProductVariant/2', product: { ...cart.lines.nodes[0].merchandise.product, title: 'Other item' } } };
+    const before = { ...cart, lines: { nodes: [...cart.lines.nodes, otherLine], pageInfo } };
+    const message = cartMessage(before, cart, operation, [{ code: 'MERCHANDISE_OUT_OF_STOCK', target: otherLine.id }]);
+    assert.match(message, /Other item is out of stock/);
+    const unknown = cartMessage(null, cart, operation, [{ code: 'NEW_WARNING', target: 'unknown' }]);
+    assert.match(unknown, /returned a cart warning/);
+    assert.doesNotMatch(unknown, /adjusted|insufficient|out of stock|NEW_WARNING|unknown/);
+});
+
+test('cart snapshots allow only Shopify CDN thumbnails, including product fallback, without exposing capabilities', () => {
+    const image = { url: 'https://cdn.shopify.com/s/files/synthetic.png', altText: null, width: 100, height: 120 };
+    const withImage = { ...cart, lines: { nodes: [{ ...cart.lines.nodes[0], merchandise: { ...cart.lines.nodes[0].merchandise, image, product: { ...cart.lines.nodes[0].merchandise.product, featuredImage: image } } }], pageInfo } };
+    assert.equal(publicCart(withImage).lines.nodes[0].merchandise.image?.url, image.url);
+    const unsafe = structuredClone(withImage);
+    unsafe.lines.nodes[0].merchandise.image = { ...image, url: 'https://evil.test/image.png' };
+    assert.equal(publicCart(unsafe).lines.nodes[0].merchandise.image, null);
+    assert.equal(publicCart(unsafe).lines.nodes[0].merchandise.product.featuredImage?.url, image.url);
+});
+
+test('product and cart queries request stock signals, thumbnail fallback and warning targets without private fields', () => {
+    assert.match(variantFields, /currentlyNotInStock quantityAvailable/);
+    assert.match(cartFields, /product \{ handle title featuredImage/);
+    for (const query of [cartCreate, cartAdd, cartUpdate, cartRemove]) {
+        assert.match(query, /warnings \{ code target \}/);
+        assert.doesNotMatch(query, /inventoryPolicy|extended_data/);
+    }
 });
