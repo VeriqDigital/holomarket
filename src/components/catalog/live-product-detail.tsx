@@ -10,17 +10,15 @@ import { useShopifyCart } from '@/components/cart/shopify-cart-provider';
 import { ShopifyQuantity } from '@/components/cart/shopify-quantity';
 
 function PurchasePanel({ variant, title }: { variant: Variant; title: string }) {
-    const { change, pending, message, cart } = useShopifyCart();
+    const { change, pending, message, cart, phase } = useShopifyCart();
     const [quantity, setQuantity] = useState(1);
-    const [requestMore, setRequestMore] = useState(false);
     const inCart = cart?.lines.nodes.filter(line => line.merchandise.id === variant.id).reduce((sum, line) => sum + line.quantity, 0) ?? 0;
     const current = cart?.lines.nodes.find(line => line.merchandise.id === variant.id)?.merchandise ?? variant;
-    const max = quantityLimit(current, inCart, requestMore);
-    const canRequestMore = inventory(current).limit !== null && current.availableForSale && quantityLimit(current, inCart) < 99;
+    const max = quantityLimit(current, inCart);
     const selected = Math.min(quantity, Math.max(1, max));
     return <div className="purchase-panel">
-        <ShopifyQuantity title={title} quantity={selected} max={max} pending={pending} onChange={setQuantity} canRequestMore={canRequestMore} requestMore={requestMore} onRequestMore={() => setRequestMore(!requestMore)}/>
-        <button className="button button-primary" disabled={pending || max < 1 || !Number.isInteger(selected) || selected < 1 || selected > max} onClick={() => void change({ action: 'add', id: variant.id, quantity: selected })}>{pending ? 'Updating…' : !current.availableForSale ? 'Unavailable' : max < 1 ? 'Stock limit reached' : 'Add to Cart'}</button>
+        <ShopifyQuantity title={title} quantity={selected} max={max} pending={pending} onChange={setQuantity}/>
+        <button className="button button-primary" disabled={pending || (phase === 'error' && !cart) || max < 1 || !Number.isInteger(selected) || selected < 1 || selected > max} onClick={() => void change({ action: 'add', id: variant.id, quantity: selected })}>{pending ? 'Updating…' : !current.availableForSale ? 'Unavailable' : inventory(current).limit === 0 ? 'Out of stock' : max < 1 ? 'Stock limit reached' : 'Add to Cart'}</button>
         <p className="stock-note">{inventory(current).label}{inCart > 0 ? ` · ${inCart} in your cart` : ''}</p>
         <p role="status" aria-live="polite">{message}</p><Link href="/cart" className="text-link">View cart →</Link><p className="stock-note">Checkout is not yet enabled. Availability is confirmed again by Shopify when updating your cart.</p>
     </div>;

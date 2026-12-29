@@ -1,39 +1,33 @@
 'use client';
-import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useRef, useReducer, type ReactNode } from 'react';
 import { cartAction } from '@/app/cart/actions';
 import type { CartOperation } from '@/lib/shopify/cart';
-import type { CartViewData } from '@/lib/shopify/types';
-type State = {
-    cart: CartViewData | null;
-    pending: boolean;
-    message: string;
+import { cartStateReducer, initialCartState, type CartState } from '@/lib/shopify/cart-state';
+type State = CartState & {
     change: (operation: CartOperation) => Promise<void>;
 };
 const Context = createContext<State | null>(null);
 export function ShopifyCartProvider({ children }: {
     children: ReactNode;
 }) {
-    const [cart, setCart] = useState<CartViewData | null>(null);
-    const [pending, setPending] = useState(true);
-    const [message, setMessage] = useState('Loading cart…');
+    const [state, dispatch] = useReducer(cartStateReducer, initialCartState);
     const locked = useRef(false);
     async function change(operation: CartOperation) {
         if (locked.current)
             return;
         locked.current = true;
-        setPending(true);
+        dispatch({ type: 'start' });
         try {
             const result = await cartAction(operation);
-            if (!result.error)
-                setCart(result.cart);
-            setMessage(result.message);
+            dispatch(result.error
+                ? { type: 'failure', message: result.message }
+                : { type: 'success', cart: result.cart, message: result.message });
         }
         catch {
-            setMessage('The cart is unavailable. Please refresh and try again.');
+            dispatch({ type: 'failure', message: 'The cart is unavailable. Please refresh and try again.' });
         }
         finally {
             locked.current = false;
-            setPending(false);
         }
     }
     useEffect(() => {
@@ -42,7 +36,7 @@ export function ShopifyCartProvider({ children }: {
         window.addEventListener('focus', refresh);
         return () => { window.clearTimeout(initial); window.removeEventListener('focus', refresh); };
     }, []);
-    return <Context.Provider value={{ cart, pending, message, change }}>{children}</Context.Provider>;
+    return <Context.Provider value={{ ...state, change }}>{children}</Context.Provider>;
 }
 export function useShopifyCart() { const value = useContext(Context); if (!value)
     throw new Error('ShopifyCartProvider required'); return value; }

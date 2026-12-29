@@ -26,10 +26,13 @@ const products = [
     product('qa-oversell', 'Synthetic available to order', [variant(104, -2, { currentlyNotInStock: true })]),
     product('qa-multiple', 'Synthetic multiple variants', [variant(105, 5), variant(106, 1, { price: money(6), selectedOptions: [{ name: 'Card Condition', value: 'Damaged' }] }), variant(107, 0, { availableForSale: false })]),
     product('qa-no-image', 'Synthetic missing image', [variant(108, 3, { image: null })]),
-    product('qa-positive-oversell', 'Synthetic positive stock with overselling', [variant(109, 2)]),
+    product('qa-stale-stock', 'Synthetic stock changed before validation', [variant(110, 4)]),
+    product('qa-zero-stock', 'Synthetic zero stock', [variant(111, 0)]),
+    product('qa-read-error', 'Synthetic retrieval failure', [variant(112, 4)]),
 ];
-products.at(-2).featuredImage = null;
+products.find(p => p.handle === 'qa-no-image').featuredImage = null;
 const carts = new Map();
+const failedRetrievals = new Set();
 const originalFetch = globalThis.fetch;
 globalThis.fetch = async (input, init) => {
     const url = new URL(typeof input === 'string' || input instanceof URL ? input : input.url);
@@ -41,7 +44,14 @@ globalThis.fetch = async (input, init) => {
     if (query.startsWith('query Product(')) data = { product: products.find(p => p.handle === variables.handle) ?? null };
     else if (query.startsWith('query Catalog(')) data = { products: connection(products) };
     else if (query.startsWith('query Collection(')) data = { collection: { products: connection([]) } };
-    else if (query.startsWith('query Cart(')) data = { cart: carts.get(variables.id) ?? null };
+    else if (query.startsWith('query Cart(')) {
+        const cart = carts.get(variables.id) ?? null;
+        if (cart?.lines.nodes.some(line => line.merchandise.product.handle === 'qa-read-error') && !failedRetrievals.has(cart.id)) {
+            failedRetrievals.add(cart.id);
+            return Response.json({ errors: [{ message: 'Synthetic retrieval failure' }] });
+        }
+        data = { cart };
+    }
     else if (/^mutation (Create|Add|Update|Remove)\(/.test(query)) {
         let cart = carts.get(variables.cartId);
         if (!cart && query.startsWith('mutation Create(')) {
@@ -60,8 +70,9 @@ globalThis.fetch = async (input, init) => {
             }
             const requested = inputLine.quantity + (inputLine.merchandiseId ? line.quantity : 0);
             const v = line.merchandise;
-            const permitsOversell = v.currentlyNotInStock || v.id.endsWith('/109');
-            line.quantity = v.quantityAvailable === null || permitsOversell ? requested : Math.min(requested, v.quantityAvailable);
+            // Model a stale catalog read without changing any live Shopify data.
+            if (v.id.endsWith('/110')) v.quantityAvailable = 2;
+            line.quantity = v.quantityAvailable === null || v.currentlyNotInStock ? requested : Math.min(requested, v.quantityAvailable);
             if (line.quantity !== requested) warnings.push({ code: 'MERCHANDISE_NOT_ENOUGH_STOCK', target: line.id });
             line.cost.totalAmount = money(line.quantity * Number(v.price.amount));
         }

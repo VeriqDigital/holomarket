@@ -78,55 +78,182 @@ test('single variants keep visible attributes; multiple variants reset quantity 
     await page.screenshot({ path: 'qa/artifacts/shopify-product-ux-1280.png', fullPage: true });
 });
 
-test('known stock caps quantities; explicit excess requests reconcile Shopify warnings, totals and remaining stock', async ({ page }) => {
+test('known stock caps additions and cart updates without an override', async ({ page }) => {
     await add(page, 'qa-single', 2);
     await expect(page.getByRole('spinbutton')).toHaveAttribute('max', '2');
-    await page.getByRole('button', { name: 'Request more', exact: true }).click();
-    await page.getByRole('spinbutton').fill('8');
+    await expect(page.getByRole('button', { name: /Request more|Use stock limit/ })).toHaveCount(0);
+    await page.getByRole('spinbutton').fill('3');
+    await expect(page.getByRole('spinbutton')).toHaveValue('2');
     await page.getByRole('button', { name: 'Add to Cart', exact: true }).click();
-    await expect(page.getByRole('status')).toContainText('requested 10 total; 4 in your cart');
-    await expect(page.getByRole('status')).toContainText('Shopify reports insufficient stock');
+    await expect(page.getByRole('status')).toContainText('4 in your cart');
+    await expect(page.getByRole('button', { name: 'Stock limit reached', exact: true })).toBeDisabled();
     await page.goto('/cart');
     const row = page.locator('.cart-line');
     await expect(row.getByRole('spinbutton')).toHaveValue('4');
     await expect(row.getByRole('spinbutton')).toHaveAttribute('max', '4');
     await expect(page.locator('.subtotal')).toContainText('$48.00');
+    await expect(page.getByRole('button', { name: /Request more|Use stock limit/ })).toHaveCount(0);
+    await row.getByRole('spinbutton').fill('5');
+    await expect(row.getByRole('button', { name: /^Update / })).toBeDisabled();
     await row.getByRole('spinbutton').fill('3');
     await row.getByRole('button', { name: /^Update / }).click();
     await expect(page.getByRole('status')).toContainText('3 in your cart');
     await expect(page.locator('.subtotal')).toContainText('$36.00');
-    await row.getByRole('button', { name: 'Request more', exact: true }).click();
-    await row.getByRole('spinbutton').fill('8');
-    await row.getByRole('button', { name: /^Update / }).click();
-    await expect(page.getByRole('status')).toContainText('requested 8 total; 4 in your cart');
-    await expect(row.getByRole('spinbutton')).toHaveValue('4');
     await page.reload();
-    await expect(row.getByRole('spinbutton')).toHaveValue('4');
+    await expect(row.getByRole('spinbutton')).toHaveValue('3');
     await row.getByRole('button', { name: /^Remove / }).click();
     await expect(page.getByRole('heading', { name: 'Your cart is waiting.' })).toBeVisible();
 });
 
-test('unknown counts and overselling remain purchasable; missing thumbnails have a fallback', async ({ page }) => {
+test('Shopify still adjusts stale stock requests authoritatively', async ({ page }) => {
+    await add(page, 'qa-stale-stock', 4);
+    await expect(page.getByRole('status')).toContainText('requested 4 total; 2 in your cart');
+    await expect(page.getByRole('status')).toContainText('Shopify reports insufficient stock');
+    await expect(page.getByRole('button', { name: 'Stock limit reached', exact: true })).toBeDisabled();
+    await page.goto('/cart');
+    await expect(page.getByRole('spinbutton')).toHaveValue('2');
+    await expect(page.getByRole('spinbutton')).toHaveAttribute('max', '2');
+    await expect(page.locator('.subtotal')).toContainText('$24.00');
+});
+
+test('unknown counts stay unknown; known zero stock cannot be backordered; thumbnails retain fallbacks', async ({ page }) => {
     await add(page, 'qa-unknown', 8);
     await expect(page.locator('.purchase-panel')).toContainText('Stock quantity not provided');
     await expect(page.getByRole('spinbutton')).toHaveAttribute('max', '99');
-    await add(page, 'qa-oversell', 8);
-    await expect(page.locator('.purchase-panel')).toContainText('Available to order · Currently out of stock · 0 in stock');
-    await expect(page.getByRole('spinbutton')).toHaveAttribute('max', '99');
-    await page.goto('/products/qa-positive-oversell');
-    await expect(page.getByRole('spinbutton')).toHaveAttribute('max', '2');
-    await page.getByRole('button', { name: 'Request more', exact: true }).click();
-    await page.getByRole('spinbutton').fill('6');
-    await page.getByRole('button', { name: 'Add to Cart', exact: true }).click();
-    await expect(page.getByRole('status')).toContainText('6 in your cart');
-    await expect(page.getByRole('status')).not.toContainText('insufficient stock');
+    for (const handle of ['qa-oversell', 'qa-zero-stock']) {
+        await page.goto(`/products/${handle}`);
+        await expect(page.locator('.purchase-panel')).toContainText('Currently out of stock · 0 in stock');
+        await expect(page.getByRole('spinbutton')).toBeDisabled();
+        await expect(page.getByRole('button', { name: 'Out of stock', exact: true })).toBeDisabled();
+        await expect(page.getByRole('button', { name: /Request more|Use stock limit/ })).toHaveCount(0);
+    }
     await add(page, 'qa-no-image');
     await page.goto('/cart');
-    await expect(page.locator('.cart-line')).toHaveCount(4);
+    await expect(page.locator('.cart-line')).toHaveCount(2);
     await expect(page.getByText('Image unavailable', { exact: true })).toBeVisible();
-    const oversellRow = page.locator('.cart-line').filter({ hasText: 'Synthetic positive stock with overselling' });
-    await expect(oversellRow.getByRole('spinbutton')).toHaveValue('6');
-    await expect(oversellRow.getByRole('spinbutton')).toHaveAttribute('max', '99');
-    await expect(oversellRow.getByRole('button', { name: 'Use stock limit', exact: true })).toHaveAttribute('aria-pressed', 'true');
+    const unknownRow = page.locator('.cart-line').filter({ hasText: 'Synthetic unknown inventory' });
+    await expect(unknownRow.getByRole('spinbutton')).toHaveValue('8');
+    await expect(unknownRow.getByRole('spinbutton')).toHaveAttribute('max', '99');
+    await expect(unknownRow).toContainText('Stock quantity not provided');
     await expect(page.getByRole('button', { name: 'Continue to Shopify checkout' })).toHaveCount(0);
+});
+
+async function holdCartAction(page: Page) {
+    let release!: () => void;
+    let started!: () => void;
+    const gate = new Promise<void>(resolve => { release = resolve; });
+    const blocked = new Promise<void>(resolve => { started = resolve; });
+    await page.route('**/cart', async route => {
+        if (!route.request().headers()['next-action']) return route.continue();
+        started();
+        await gate;
+        await route.continue();
+    });
+    return { blocked, release };
+}
+
+async function watchForEmptyFlash(page: Page) {
+    await page.addInitScript(() => {
+        const qaWindow = window as Window & { cartEmptyFlashed?: boolean };
+        qaWindow.cartEmptyFlashed = false;
+        const observe = () => {
+            if (document.querySelector('.empty-state')) qaWindow.cartEmptyFlashed = true;
+        };
+        new MutationObserver(observe).observe(document, { childList: true, subtree: true, characterData: true });
+        observe();
+    });
+}
+
+for (const width of [375, 768, 1440]) {
+    test(`delayed initial retrieval shows a stable skeleton and never flashes empty at ${width}px`, async ({ page }) => {
+        await page.setViewportSize({ width, height: 960 });
+        await add(page, 'qa-single', 2);
+        await page.goto('/cart');
+        await expect(page.locator('.subtotal')).toContainText('$24.00');
+        const loadedColumns = await page.locator('.cart-layout').evaluate(node => getComputedStyle(node).gridTemplateColumns);
+        await watchForEmptyFlash(page);
+        const held = await holdCartAction(page);
+        try {
+            await page.reload();
+            await held.blocked;
+            await expect(page.getByRole('status')).toHaveText('Loading cart…');
+            await expect(page.getByRole('region', { name: 'Cart contents' })).toHaveAttribute('aria-busy', 'true');
+            await expect(page.locator('.cart-skeleton')).toBeVisible();
+            await expect(page.locator('.empty-state')).toHaveCount(0);
+            const skeletonBox = (await page.locator('.cart-skeleton').boundingBox())!;
+            expect(skeletonBox.height).toBeGreaterThan(350);
+            expect(await page.locator('.cart-layout').evaluate(node => getComputedStyle(node).gridTemplateColumns)).toBe(loadedColumns);
+            expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+            expect((await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze()).violations).toEqual([]);
+            await page.screenshot({ path: `qa/artifacts/shopify-cart-loading-${width}.png`, fullPage: true });
+            expect(await page.evaluate(() => (window as Window & { cartEmptyFlashed?: boolean }).cartEmptyFlashed)).toBe(false);
+        } finally { held.release(); }
+        await expect(page.locator('.subtotal')).toContainText('$24.00');
+        await expect(page.locator('.cart-skeleton')).toHaveCount(0);
+        expect(await page.evaluate(() => (window as Window & { cartEmptyFlashed?: boolean }).cartEmptyFlashed)).toBe(false);
+    });
+}
+
+test('a genuinely empty cart appears only after successful retrieval', async ({ page }) => {
+    const held = await holdCartAction(page);
+    try {
+        await page.goto('/cart');
+        await held.blocked;
+        await expect(page.locator('.cart-skeleton')).toBeVisible();
+        await expect(page.getByRole('heading', { name: 'Your cart is waiting.' })).toHaveCount(0);
+    } finally { held.release(); }
+    await expect(page.getByRole('heading', { name: 'Your cart is waiting.' })).toBeVisible();
+    await expect(page.getByRole('region', { name: 'Cart contents' })).toHaveAttribute('aria-busy', 'false');
+});
+
+test('initial retrieval errors show recovery rather than an empty cart and retry can restore existing contents', async ({ page }) => {
+    await add(page, 'qa-read-error', 2);
+    await watchForEmptyFlash(page);
+    await page.goto('/cart');
+    await expect(page.getByRole('heading', { name: 'Your cart could not be loaded.' })).toBeVisible();
+    await expect(page.locator('.shopify-cart-content .empty-state')).toHaveCount(0);
+    await expect(page.getByRole('region', { name: 'Cart contents' })).toHaveAttribute('aria-busy', 'false');
+    await expect(page.locator('main').getByRole('alert')).toContainText('could not be updated');
+    await page.getByRole('button', { name: 'Refresh cart', exact: true }).click();
+    await expect(page.locator('.subtotal')).toContainText('$24.00');
+    expect(await page.evaluate(() => (window as Window & { cartEmptyFlashed?: boolean }).cartEmptyFlashed)).toBe(false);
+});
+
+test('later refreshes and mutations keep existing rows and totals, including after a failed update', async ({ page }) => {
+    await add(page, 'qa-single', 2);
+    await page.goto('/cart');
+    await expect(page.locator('.subtotal')).toContainText('$24.00');
+    const held = await holdCartAction(page);
+    try {
+        await page.getByRole('button', { name: 'Refresh cart', exact: true }).click();
+        await held.blocked;
+        await expect(page.locator('.cart-line h2')).toHaveText(title);
+        await expect(page.locator('.subtotal')).toContainText('$24.00');
+        await expect(page.locator('.cart-skeleton')).toHaveCount(0);
+        await expect(page.getByRole('spinbutton')).toBeDisabled();
+    } finally { held.release(); }
+    await expect(page.getByRole('spinbutton')).toBeEnabled();
+    await page.unroute('**/cart');
+    await page.getByRole('spinbutton').fill('3');
+    const mutation = await holdCartAction(page);
+    try {
+        await page.getByRole('button', { name: /^Update / }).click();
+        await mutation.blocked;
+        await expect(page.locator('.subtotal')).toContainText('$24.00');
+        await expect(page.locator('.cart-line h2')).toHaveText(title);
+        await expect(page.locator('.empty-state, .cart-skeleton')).toHaveCount(0);
+    } finally { mutation.release(); }
+    await expect(page.locator('.subtotal')).toContainText('$36.00');
+    await page.unroute('**/cart');
+    await page.route('**/cart', route => route.request().headers()['next-action'] ? route.abort('failed') : route.continue());
+    await page.getByRole('spinbutton').fill('4');
+    await page.getByRole('button', { name: /^Update / }).click();
+    await expect(page.locator('main').getByRole('alert')).toContainText('Showing your last loaded cart');
+    await expect(page.locator('.subtotal')).toContainText('$36.00');
+    await expect(page.locator('.cart-line h2')).toHaveText(title);
+    await expect(page.locator('.empty-state, .cart-skeleton')).toHaveCount(0);
+    await page.getByRole('button', { name: 'Refresh cart', exact: true }).click();
+    await expect(page.locator('main').getByRole('alert')).toContainText('Showing your last loaded cart');
+    await expect(page.locator('.subtotal')).toContainText('$36.00');
+    await expect(page.locator('.cart-line h2')).toHaveText(title);
 });

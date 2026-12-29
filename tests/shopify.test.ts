@@ -5,6 +5,7 @@ import { mapProduct, selectVariant, safeImageUrl } from '../src/lib/shopify/mapp
 import { createCatalog, catalogVariables, filterPage, type Execute } from '../src/lib/shopify/catalog.ts';
 import { cartMessage, createCartService, publicCart, validCheckoutUrl, validateOperation } from '../src/lib/shopify/cart.ts';
 import { inventory, quantityLimit } from '../src/lib/shopify/inventory.ts';
+import { cartStateReducer, initialCartState } from '../src/lib/shopify/cart-state.ts';
 import { variantFields, cartFields, cartCreate, cartAdd, cartUpdate, cartRemove } from '../src/lib/shopify/queries.ts';
 import { storefront, validateConfig } from '../src/lib/shopify/transport.ts';
 import type { ShopifyProduct, ShopifyCart } from '../src/lib/shopify/types.ts';
@@ -179,24 +180,70 @@ test('variant inventory displays known quantities without inventing unknown coun
     assert.equal(quantityLimit({ ...variant, quantityAvailable: null }), 99);
     for (const quantityAvailable of [0, -4]) {
         const backorder = { ...variant, quantityAvailable, currentlyNotInStock: true };
-        assert.equal(quantityLimit(backorder), 99);
-        assert.match(inventory(backorder).label, /Available to order · Currently out of stock · 0 in stock/);
+        assert.equal(quantityLimit(backorder), 0);
+        assert.match(inventory(backorder).label, /Currently out of stock · 0 in stock/);
     }
-    assert.equal(quantityLimit({ ...variant, quantityAvailable: 0 }), 99);
+    assert.equal(quantityLimit({ ...variant, quantityAvailable: 0 }), 0);
+    assert.equal(quantityLimit({ ...variant, quantityAvailable: null, currentlyNotInStock: true }), 0);
     assert.equal(quantityLimit({ ...variant, availableForSale: false }), 0);
     assert.match(inventory({ ...variant, availableForSale: false }).label, /Unavailable/);
     for (const quantityAvailable of [NaN, Infinity, 1.2]) assert.equal(inventory({ ...variant, quantityAvailable }).quantity, null);
 });
 
-test('quantity defaults respect remaining stock and the 99 operation boundary; explicit larger requests reach Shopify', () => {
+test('quantity ceilings respect physical stock, copies already in cart and the 99 operation boundary', () => {
     assert.equal(quantityLimit(variant), 2);
     assert.equal(quantityLimit(variant, 1), 1);
     assert.equal(quantityLimit(variant, 2), 0);
     assert.equal(quantityLimit(variant, 3), 0);
-    assert.equal(quantityLimit(variant, 3, true), 99);
     assert.equal(quantityLimit({ ...variant, quantityAvailable: 120 }), 99);
-    assert.equal(quantityLimit({ ...variant, availableForSale: false }, 0, true), 0);
+    assert.equal(quantityLimit({ ...variant, availableForSale: false }), 0);
+    assert.equal(quantityLimit({ ...variant, quantityAvailable: -1 }), 0);
+    assert.equal(quantityLimit({ ...variant, quantityAvailable: null }, 4), 99);
     assert.doesNotThrow(() => validateOperation({ action: 'add', id: variant.id, quantity: 99 }));
+});
+
+test('an unresolved cart becomes empty only after a successful retrieval, including no prior cart', () => {
+    assert.equal(initialCartState.phase, 'loading');
+    assert.equal(initialCartState.pending, true);
+    const absent = cartStateReducer(initialCartState, { type: 'success', cart: null, message: '' });
+    assert.equal(absent.phase, 'ready');
+    assert.equal(absent.pending, false);
+    assert.equal(absent.cart, null);
+    const empty = publicCart({ ...cart, lines: { nodes: [], pageInfo } });
+    const loaded = cartStateReducer(initialCartState, { type: 'success', cart: empty, message: '' });
+    assert.equal(loaded.phase, 'ready');
+    assert.equal(loaded.cart?.lines.nodes.length, 0);
+});
+
+test('initial retrieval failure stays distinct from empty and retry restores loading until resolved', () => {
+    const failed = cartStateReducer(initialCartState, { type: 'failure', message: 'Please refresh.' });
+    assert.equal(failed.phase, 'error');
+    assert.equal(failed.cart, null);
+    assert.equal(failed.pending, false);
+    const retry = cartStateReducer(failed, { type: 'start' });
+    assert.equal(retry.phase, 'loading');
+    assert.equal(retry.pending, true);
+    const loaded = cartStateReducer(retry, { type: 'success', cart: publicCart(cart), message: '' });
+    assert.equal(loaded.phase, 'ready');
+    assert.equal(loaded.cart?.totalQuantity, 1);
+});
+
+test('refreshes and mutations retain the last successful quantities and costs until Shopify returns a replacement', () => {
+    const snapshot = publicCart(cart);
+    const loaded = cartStateReducer(initialCartState, { type: 'success', cart: snapshot, message: '' });
+    const pending = cartStateReducer(loaded, { type: 'start' });
+    assert.equal(pending.cart, snapshot);
+    assert.equal(pending.phase, 'ready');
+    assert.equal(pending.pending, true);
+    const failed = cartStateReducer(pending, { type: 'failure', message: 'Refresh before retrying.' });
+    assert.equal(failed.cart, snapshot);
+    assert.equal(failed.phase, 'error');
+    assert.equal(failed.cart?.cost.subtotalAmount.amount, cart.cost.subtotalAmount.amount);
+    const retry = cartStateReducer(failed, { type: 'start' });
+    assert.equal(retry.cart, snapshot);
+    const expired = cartStateReducer(retry, { type: 'success', cart: null, message: 'Cart expired.' });
+    assert.equal(expired.phase, 'ready');
+    assert.equal(expired.cart, null);
 });
 
 test('cart quantity reconciliation compares requested totals with returned line quantities even without warnings', async () => {
