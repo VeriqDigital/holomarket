@@ -1,5 +1,11 @@
 # Project Brief — Holo Market
 
+## Current alignment — Milestone 4 (December 27, 2026)
+
+December 28 follow-up: the user manually verified both visible products, live cart operations, stock adjustments, subtotals and disabled checkout. PR #7 adds variant-stock/quantity UX, cart layout/thumbnails and verified adjustment feedback with regression coverage. Latest manual-review refinements add distinct initial loading/error states with a responsive skeleton and retained snapshots, and remove Request more in favor of physical-stock caps. Unknown stock remains unknown; Shopify validates mutations. See MILESTONE_4_REVIEW.md. Full-catalog filtering and automatic HM1 publication are next-milestone work; no Shopify administration or checkout activation is authorized here.
+
+Current user authorization supersedes earlier integration deferrals: implement Shopify Storefront API on `feature/shopify-integration`, preserving Option C, mock mode and seller workflows. No merge, deployment, Shopify administration/publication changes, BLSTR API or checkout activation. Discovery initially returned zero products; after merchant publication changes two products are now visible. Confirmed `unplugged` public merchandising fields are mapped; condition/finish use variant selectedOptions exclusively. `extended_data` remains private and unqueried. See SHOPIFY_DISCOVERY.md and MILESTONE_4_REVIEW.md for scope, architecture, limitations and validation. Earlier milestone records below remain historical.
+
 ## Current alignment — Milestone 3.5 (December 21, 2026)
 
 This section supersedes conflicting earlier status and unknowns below; milestone records remain historical. Implement the client requirements supplied December 20 while preserving Option C. Current games: Pokémon and Dragon Ball Z. Planned only: Naruto, One Piece, Riftbound. Customer categories: Singles, Slabs, Sealed; retain /collections/graded for compatibility. Store hours, temporary phone and confirmed profiles are centralized in src/lib/site-config. See CONTENT for facts and MILESTONE_3_5_REVIEW.md for scope and validation.

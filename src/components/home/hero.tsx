@@ -2,8 +2,9 @@ import Link from "next/link";
 import Image from "next/image";
 import { Arrow } from "@/components/ui/arrow";
 import { listProducts } from "@/lib/catalog/mock";
+import type { LiveProduct } from '@/lib/shopify/types';
 
-export function Hero() {
+export function Hero({ liveProduct, live = false }: { liveProduct?: LiveProduct; live?: boolean }) {
   const featured = listProducts("sealed")[0];
   return (
     <section className="hero" aria-labelledby="hero-heading">
@@ -28,7 +29,7 @@ export function Hero() {
         </div>
         <figure className="hero-art">
           <span className="hero-art-rule" aria-hidden="true" />
-          <Image
+          {live ? (liveProduct?.image ? <Image className="hero-product" src={liveProduct.image.url} alt={liveProduct.image.altText ?? liveProduct.title} width={480} height={560} sizes="(max-width: 767px) 330px, 470px" priority /> : <div className="live-image-placeholder">Product photography unavailable</div>) : <Image
             className="hero-product"
             src={featured.image}
             alt={featured.imageAlt}
@@ -36,9 +37,9 @@ export function Hero() {
             height={560}
             sizes="(max-width: 767px) 330px, 470px"
             priority
-          />
+          />}
           <figcaption>
-            Illustrated sample · Approved product photo pending
+            {live ? liveProduct?.title ?? 'Shopify inventory awaiting review' : 'Illustrated sample · Approved product photo pending'}
           </figcaption>
         </figure>
       </div>

@@ -1,5 +1,9 @@
 # SEO Plan — Holo Market
 
+## Milestone 4 preview routing — December 27, 2026
+
+Shopify products use /products/[actual-handle]; /shop/[handle] redirects in Shopify mode while mock routes remain compatible. A numeric variant parameter selects the matching Shopify variant. Live catalog/cart metadata describes Shopify merchandise without demo-fiction claims. Existing noindex/nofollow metadata and response headers remain. Production canonical origin, sitemap/schema, social imagery and indexing still require a separate launch review. No canonical host is inferred from the Shopify API endpoint. See MILESTONE_4_REVIEW.md for filtering/pagination limitations and validation.
+
 ## Milestone 3.5 current facts and preview boundary
 
 Confirmed NAP additions: temporary phone 708-793-3107; Monday–Saturday 11 AM–8 PM, Sunday 11 AM–6 PM; Instagram holomarketusa and TikTok @holomarketusa (full URLs in CONTENT). Permanent phone, public email, opening year and GBP remain unresolved. Current games are Pokémon and Dragon Ball Z. Use Singles, Slabs, Sealed; /collections/graded stays compatible. These facts supersede conflicting unknowns below.

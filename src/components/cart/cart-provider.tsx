@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { useOptionalShopifyCart } from './shopify-cart-provider';
 
 import {
   createContext,
@@ -101,7 +102,14 @@ export function useCart() {
   return { ...snapshot, ...cartTotals(snapshot.lines), change: store.change };
 }
 export function CartLink() {
+  const live = useOptionalShopifyCart();
+  return live ? <CartLinkContent count={live.cart?.totalQuantity ?? 0} /> : <MockCartLink />;
+}
+function MockCartLink() {
   const { count } = useCart();
+  return <CartLinkContent count={count} />;
+}
+function CartLinkContent({ count }: { count: number }) {
   return (
     <Link
       className="cart-link"

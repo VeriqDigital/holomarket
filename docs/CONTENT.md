@@ -1,5 +1,9 @@
 # Approved Client Content — Holo Market
 
+## Milestone 4 product source — December 27, 2026
+
+Shopify mode uses actual Storefront products, variant selling prices, images and availability; these are not permanent copy facts. Read-only discovery verified Crimson Invasion Booster Pack and Yanmega ex - 228/182. See SHOPIFY_DISCOVERY.md for observations. Missing descriptions and merchandising values remain absent. Public unplugged fields are allowlisted; condition/finish come from purchasable variant selectedOptions. Extended data stays private and unqueried. Mock mode retains explicit fictional labels. Checkout remains disabled. Previous milestone descriptions below are historical where they conflict.
+
 ## Current confirmed requirements — December 20, 2026
 
 This section supersedes conflicting earlier unknowns and preview directions below; those remain historical.

@@ -1,5 +1,19 @@
 # Project Decisions Log — Holo Market
 
+## 2026-12-28 — Cart loading and physical-stock controls (latest)
+
+Source: user manual review of PR #7. Status: implemented for review on the existing branch. Distinguish unresolved cart retrieval from confirmed empty and error states; show a static responsive skeleton initially, retain successful snapshots during subsequent refreshes/mutations, and provide separate retryable errors. Remove Request more and all override state/props/styles. Physical inventory caps additions and updates, with existing cart copies deducted when adding; zero/negative stock and known out-of-stock/backorder variants cannot be added. Unknown counts remain explicitly unknown and Shopify validates requests. This supersedes the earlier same-day overselling path below. Preserve layout, thumbnails, stock display, mock mode and security boundaries; checkout remains disabled and no Shopify data/settings changes are authorized. Updated unit/browser regression evidence, including delayed retrieval with no empty-state flash, is in MILESTONE_4_REVIEW.md.
+
+## 2026-12-28 — PR #7 inventory and cart UX follow-up
+
+Source: user-reported successful manual live Shopify test and focused follow-up request. Status: implemented for review on the existing `feature/shopify-integration` branch; its overselling path is superseded by the latest decision above. Display actual variant stock, handle unknown/backorder stock, default quantity controls to known inventory, restore cart thumbnails/content hierarchy, hide redundant single-variant selectors and reconcile Shopify warnings with returned quantities. An initial Request more path addressed Storefront's missing inventory policy; the user subsequently requested its removal. Checkout remains disabled. No Shopify products, stock or settings changed. Preserve Option C, mock mode, seller workflows and credential/cookie boundaries. Full-catalog filtering and automatic HM1 publication are deferred to the next milestone. See MILESTONE_4_REVIEW.md for current behavior, user-reported live-cart evidence and regression results.
+
+## 2026-12-27 — Milestone 4 Storefront integration and verified BLSTR fields
+
+Source: current user milestone brief and follow-up Shopify publication/metafield inspection. Implement explicit mock/Shopify modes, canonical live /products/[handle], server-only private Storefront transport, cursor catalog, authoritative Shopify cart and a disabled-by-default checkout handoff. Preserve Option C and seller privacy. No Admin/BLSTR API or settings/publication changes by the agent.
+
+The user manually enabled HM1 for Crimson Invasion; read-only probes subsequently show sealed and Yanmega single records. FEATURED's real handle is frontpage and it is currently empty. Confirmed unplugged fields: set_name, card_game, card_number, language, sealed_product_type are public; references resolve to verified name fields. Product-level condition/finish lists are not purchasable availability; selectedOptions wins. Never query extended_data pending review. No inferred grade/language/card number for missing fields. Metadata filters are explicitly current-page scoped pending verified whole-catalog filtering support. See SHOPIFY_DISCOVERY and MILESTONE_4_REVIEW for evidence and remaining gates. This supersedes earlier integration deferral only; deployment, checkout activation and merchant administration remain separate decisions.
+
 ## 2026-12-21 — Milestone 3.5 client requirements alignment
 
 Source: user-supplied milestone brief reporting December 20 client confirmation. Current priority supersedes the earlier Milestone 3 priority below; historical decisions are preserved.

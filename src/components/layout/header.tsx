@@ -3,6 +3,7 @@ import { navigation, site } from "@/lib/site-config";
 import { Brand } from "./brand";
 import { MobileMenu } from "./mobile-menu";
 import { CartLink } from "@/components/cart/cart-provider";
+import { dataMode } from '@/lib/shopify/server';
 
 export function Header() {
   return (
@@ -11,7 +12,7 @@ export function Header() {
         <div className="announcement">
           <div className="container announcement-inner">
             <span className="preview-label">
-              Demo storefront · No live sales
+              {dataMode() === 'mock' ? 'Demo storefront · No live sales' : 'Storefront preview · Checkout disabled'}
             </span>
             <Link href="/#visit">
               <span aria-hidden="true">✦</span> Grand Opening ·{" "}

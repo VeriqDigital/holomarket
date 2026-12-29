@@ -12,6 +12,8 @@ import {
 import { ProductCard } from "@/components/catalog/product-card";
 import { Arrow } from "@/components/ui/arrow";
 import { SectionHeading } from "@/components/ui/section-heading";
+import type { LiveProduct } from '@/lib/shopify/types';
+import { LiveProductCard } from '@/components/catalog/live-product';
 
 const discovery = [
   {
@@ -31,7 +33,8 @@ const discovery = [
   },
 ] as const;
 
-export function CatalogPreview() {
+export function CatalogPreview({ liveProducts, unavailable = false }: { liveProducts?: LiveProduct[]; unavailable?: boolean }) {
+  const live = liveProducts !== undefined;
   const [filter, setFilter] = useState<CatalogFilter>("all");
   const visible = listProducts()
     .slice(0, 6)
@@ -43,10 +46,10 @@ export function CatalogPreview() {
         <div className="container">
           <div className="discovery-heading">
             <h2 id="discovery-heading" className="sr-only">
-              Browse sample collections
+              {live ? 'Browse collections' : 'Browse sample collections'}
             </h2>
             <p>
-              Explore our proposed collections <span>· Sample catalog</span>
+              {live ? 'Explore the collections' : <>Explore our proposed collections <span>· Sample catalog</span></>}
             </p>
           </div>
           <div className="category-grid">
@@ -55,7 +58,7 @@ export function CatalogPreview() {
                 href={`/collections/${item.category}`}
                 className={`category-tile category-${item.category}`}
                 key={item.category}
-                aria-label={`Browse sample ${categoryLabels[item.category].toLowerCase()}`}
+                aria-label={`Browse ${live ? '' : 'sample '}${categoryLabels[item.category].toLowerCase()}`}
               >
                 <Image
                   src={item.image}
@@ -72,7 +75,7 @@ export function CatalogPreview() {
                     {item.description}
                   </span>
                   <span className="category-action">
-                    Explore samples <Arrow />
+                    {live ? 'Explore collection' : 'Explore samples'} <Arrow />
                   </span>
                 </span>
               </Link>
@@ -89,14 +92,14 @@ export function CatalogPreview() {
         <div className="container">
           <SectionHeading
             id="catalog-heading"
-            eyebrow="The sample selection"
+            eyebrow={live ? 'The featured selection' : 'The sample selection'}
             title="Featured products"
           >
             <Link className="text-link reset-filter" href="/shop">
               View all products <Arrow />
             </Link>
           </SectionHeading>
-          <div className="catalog-toolbar">
+          {!live && <div className="catalog-toolbar">
             <div
               className="filters"
               role="group"
@@ -116,16 +119,16 @@ export function CatalogPreview() {
             <p className="result-count" role="status" aria-live="polite">
               {visible.length} sample items
             </p>
-          </div>
+          </div>}
           <p className="demo-note">
-            <strong>Demo catalog</strong> — fictional items, prices &
-            availability. Try the local cart; checkout is not available.
+            {live ? 'Shopify catalog preview · Checkout is not yet enabled.' : <><strong>Demo catalog</strong> — fictional items, prices & availability. Try the local cart; checkout is not available.</>}
           </p>
           <div className="product-grid">
-            {visible.map((product) => (
+            {live ? liveProducts.map(product => <LiveProductCard product={product} key={product.id} />) : visible.map((product) => (
               <ProductCard product={product} key={product.id} />
             ))}
           </div>
+          {live && !liveProducts.length && <p role="status">{unavailable ? 'Featured products are temporarily unavailable.' : 'No featured products are currently visible. Please check back after inventory publication is reviewed.'}</p>}
         </div>
       </section>
     </>
