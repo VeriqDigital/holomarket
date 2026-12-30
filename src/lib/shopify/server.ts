@@ -10,5 +10,6 @@ export function dataMode(): 'mock' | 'shopify' {
 export function checkoutEnabled() { return dataMode() === 'shopify' && process.env.SHOPIFY_CHECKOUT_ENABLED === 'true'; }
 export const execute = <T>(query: string, variables?: Record<string, unknown>, options?: {
     mutation?: boolean;
+    fresh?: boolean;
 }) => storefront<T>({ domain: process.env.SHOPIFY_STORE_DOMAIN ?? '', token: process.env.SHOPIFY_STOREFRONT_PRIVATE_TOKEN ?? '', version: process.env.SHOPIFY_STOREFRONT_API_VERSION ?? '' }, query, variables, options);
 export const catalog = createCatalog(execute);

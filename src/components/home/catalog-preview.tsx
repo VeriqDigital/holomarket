@@ -121,14 +121,14 @@ export function CatalogPreview({ liveProducts, unavailable = false }: { liveProd
             </p>
           </div>}
           <p className="demo-note">
-            {live ? 'Shopify catalog preview · Checkout is not yet enabled.' : <><strong>Demo catalog</strong> — fictional items, prices & availability. Try the local cart; checkout is not available.</>}
+            {live ? 'Storefront preview · Checkout is not yet enabled.' : <><strong>Demo catalog</strong> — fictional items, prices & availability. Try the local cart; checkout is not available.</>}
           </p>
           <div className="product-grid">
             {live ? liveProducts.map(product => <LiveProductCard product={product} key={product.id} />) : visible.map((product) => (
               <ProductCard product={product} key={product.id} />
             ))}
           </div>
-          {live && !liveProducts.length && <p role="status">{unavailable ? 'Featured products are temporarily unavailable.' : 'No featured products are currently visible. Please check back after inventory publication is reviewed.'}</p>}
+          {live && !liveProducts.length && <p role="status">{unavailable ? 'Featured products are temporarily unavailable.' : 'No featured products are currently available. Explore the full catalog.'}</p>}
         </div>
       </section>
     </>

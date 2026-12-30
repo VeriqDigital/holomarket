@@ -28,7 +28,7 @@ export function Footer() {
         </div>
         <div className="footer-bottom">
           <span>Holo Market · {site.address.locality}</span>
-          <span>{dataMode() === 'mock' ? 'Storefront preview · Demo catalog only' : 'Shopify catalog preview · Checkout disabled'}</span>
+          <span>{dataMode() === 'mock' ? 'Storefront preview · Demo catalog only' : 'Storefront preview · Checkout disabled'}</span>
           <Link href="#top">Back to top ↑</Link>
         </div>
       </div>

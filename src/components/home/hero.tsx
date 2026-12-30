@@ -39,7 +39,7 @@ export function Hero({ liveProduct, live = false }: { liveProduct?: LiveProduct;
             priority
           />}
           <figcaption>
-            {live ? liveProduct?.title ?? 'Shopify inventory awaiting review' : 'Illustrated sample · Approved product photo pending'}
+            {live ? liveProduct?.title ?? 'Explore the catalog' : 'Illustrated sample · Approved product photo pending'}
           </figcaption>
         </figure>
       </div>

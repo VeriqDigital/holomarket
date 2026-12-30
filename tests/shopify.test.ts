@@ -2,7 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { mapProduct, selectVariant, safeImageUrl } from '../src/lib/shopify/mapping.ts';
-import { createCatalog, catalogVariables, filterPage, type Execute } from '../src/lib/shopify/catalog.ts';
+import { createCatalog, type Execute } from '../src/lib/shopify/catalog.ts';
+import { filterProducts as filterPage } from '../src/lib/shopify/catalog-selection.ts';
 import { cartMessage, createCartService, publicCart, validCheckoutUrl, validateOperation } from '../src/lib/shopify/cart.ts';
 import { inventory, quantityLimit } from '../src/lib/shopify/inventory.ts';
 import { cartStateReducer, initialCartState } from '../src/lib/shopify/cart-state.ts';
@@ -51,43 +52,14 @@ test('verified unplugged metadata resolves only named public references and drop
     assert.equal(filterPage([mapped], { condition: 'Near Mint', min: '10', available: '1' }).length, 1);
     assert.equal(filterPage([mapped], { condition: 'Near Mint', max: '5' }).length, 0);
 });
-test('collection browsing uses verified handles and server filters with cursors', async () => {
-    const adapter = createCatalog(fake((query, variables) => {
-        assert.match(query, /query Collection/);
-        assert.equal(variables?.handle, 'sealed');
-        assert.equal(variables?.after, 'cursor');
-        assert.deepEqual(variables?.filters, [{ productVendor: 'Synthetic Game' }, { available: true }, { price: { min: 10 } }]);
-        return { collection: { products: { nodes: [product], pageInfo } } };
-    }));
-    assert.equal((await adapter.list({ vendor: 'Synthetic Game', available: '1', min: '10', after: 'cursor' }, 'sealed')).nodes.length, 1);
-});
 test('image allowlist excludes arbitrary remote hosts and active content', () => {
     for (const url of ['javascript:alert(1)', 'http://cdn.shopify.com/a', 'https://cdn.shopify.com.evil.test/a', 'https://user@cdn.shopify.com/a'])
         assert.equal(safeImageUrl(url), null);
     assert.ok(safeImageUrl('https://cdn.shopify.com/s/files/synthetic.jpg'));
 });
-test('catalog searches and sorts on Shopify and forwards bounded cursor without page-local filtering', async () => {
-    const variables = catalogVariables({ q: 'card OR vendor:evil', vendor: 'Future Game', category: 'singles', min: '1.25', max: '10', sort: 'price-desc', available: '1', after: 'cursor' });
-    assert.equal(variables.sortKey, 'PRICE');
-    assert.equal(variables.reverse, true);
-    assert.equal(variables.after, 'cursor');
-    assert.match(variables.query, /product_type:"Card Singles"/);
-    assert.match(variables.query, /vendor:"Future Game"/);
-    assert.match(variables.query, /"OR"/);
-    assert.match(variables.query, /price:>=1.25/);
-    assert.equal(catalogVariables({ after: 'a'.repeat(1025) }).after, null);
-    assert.equal(catalogVariables({ min: '-2', max: 'NaN' }).query, '');
-    const seen: Record<string, unknown>[] = [];
-    const adapter = createCatalog(fake((_q, v) => { seen.push(v ?? {}); return { products: { nodes: [product], pageInfo: { hasNextPage: true, endCursor: 'next' } } }; }));
-    const page = await adapter.list({ after: 'cursor', sort: 'name' });
-    assert.equal(page.nodes[0].handle, product.handle);
-    assert.equal(page.pageInfo.endCursor, 'next');
-    assert.equal(seen[0].after, 'cursor');
-});
-test('FEATURED uses verified frontpage handle; empty collections and slabs never fall back to mocks', async () => {
+test('FEATURED uses verified frontpage handle; empty collections never fall back to mocks', async () => {
     const adapter = createCatalog(fake((_q, v) => { assert.equal(v?.handle, 'frontpage'); return { collection: null }; }));
     assert.equal((await adapter.featured()).nodes.length, 0);
-    assert.equal((await adapter.list({}, 'graded')).nodes.length, 0);
 });
 test('product invalid handles, missing records, and additional variant pages', async () => {
     let calls = 0;

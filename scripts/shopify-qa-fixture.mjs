@@ -31,6 +31,12 @@ const products = [
     product('qa-read-error', 'Synthetic retrieval failure', [variant(112, 4)]),
 ];
 products.find(p => p.handle === 'qa-no-image').featuredImage = null;
+// Catalog mutation fixtures are isolated in this preload, never merchant data.
+for (let i = 0; i < 55; i++) {
+    const item = product(`qa-catalog-${i}`, `Synthetic catalog ${String(i).padStart(3, '0')}${i === 52 ? ' with a very long descriptive collectible title that remains completely readable on small screens' : ''}`, [variant(200 + i, i === 54 ? 0 : 2, { availableForSale: i !== 54, price: money(i + 1) })]);
+    item.metafields = [{ namespace: 'unplugged', key: 'set_name', type: 'single_line_text_field', value: i >= 25 ? 'Later Set' : 'Early Set' }, { namespace: 'unplugged', key: 'card_game', type: 'metaobject_reference', value: 'synthetic', reference: { type: 'game', handle: 'synthetic', name: { value: 'Synthetic Game' } } }];
+    products.push(item);
+}
 const carts = new Map();
 const failedRetrievals = new Set();
 const originalFetch = globalThis.fetch;
@@ -42,7 +48,18 @@ globalThis.fetch = async (input, init) => {
     const connection = nodes => ({ nodes, pageInfo });
     let data;
     if (query.startsWith('query Product(')) data = { product: products.find(p => p.handle === variables.handle) ?? null };
-    else if (query.startsWith('query Catalog(')) data = { products: connection(products) };
+    else if (query.startsWith('query CatalogIndex(')) {
+        const offset = Number(variables.after || 0);
+        data = { products: { nodes: products.slice(offset, offset + 30), pageInfo: { hasNextPage: offset + 30 < products.length, endCursor: String(offset + 30) } } };
+    }
+    else if (query.startsWith('query CatalogSearch(')) {
+        if (variables.query.includes('loading-fixture')) await new Promise(resolve => setTimeout(resolve, 1000));
+        if (variables.query.includes('fixture-error')) return Response.json({ errors: [{ message: 'Synthetic catalog failure' }] });
+        const set = variables.filters?.find(f => f.productMetafield)?.productMetafield.value;
+        const words = variables.query === '*' ? [] : (variables.query.match(/"(?:[^"\\]|\\.)*"/g) || []).map(w => JSON.parse(w).toLowerCase());
+        const matching = products.filter(p => (!set || p.metafields.some(f => f.key === 'set_name' && f.value === set)) && words.every(w => p.title.toLowerCase().includes(w)));
+        data = { search: { ...connection(matching.map(({ id }) => ({ id }))), totalCount: matching.length } };
+    }
     else if (query.startsWith('query Collection(')) data = { collection: { products: connection([]) } };
     else if (query.startsWith('query Cart(')) {
         const cart = carts.get(variables.id) ?? null;

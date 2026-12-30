@@ -1,5 +1,7 @@
 # Milestone 4 — Shopify integration review
 
+December 29 update: [Milestone 5](MILESTONE_5_REVIEW.md) supersedes this review's historical two-product/empty-FEATURED observation and page-local metadata filters. The complete published catalog now has 766 products and 14 FEATURED members. Milestone 4's cart, credential, mock/seller and checkout safeguards remain in force. Automatic BLSTR publication still awaits the next real merchant card.
+
 Branch: `feature/shopify-integration`, targeting `main`. Work is for development review, not a production launch. The approved Option C layout, existing mock catalog/cart and seller workflows are retained. No package or framework versions changed. No deployment, merge, Shopify configuration/product/publication changes, BLSTR calls, payment collection or checkout activation occurred.
 
 ## Verified integration boundary

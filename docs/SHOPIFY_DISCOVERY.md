@@ -1,5 +1,9 @@
 # Shopify discovery — December 27, 2026
 
+## December 29 update — Milestone 5
+
+The historical two-product/empty-FEATURED observations below are superseded by complete read-only discovery of **766 products**, **42 multivariant products**, **172 sets** and **14 actual `frontpage` members**. The confirmed five-field `unplugged` allowlist remains unchanged. Native Search & Discovery descriptors expose availability, price, product type, set and product-level condition; search additionally exposes language. No native game or variant-option condition facet was observed. Native set search was verified; product-level possible-condition metadata remains unsuitable for variant availability. No slabs/grade fields were found. See [MILESTONE_5_REVIEW.md](MILESTONE_5_REVIEW.md) for counts, samples, native capabilities, cache architecture and limits. Reproduce with `scripts/shopify-catalog-discovery.mjs` and `scripts/shopify-catalog-smoke.mjs` using the existing local server-only environment. No agent changed publication/configuration or merchant data. User-reported BLSTR Headless enablement awaits real-world automatic-publication verification.
+
 Read-only Storefront API probes against `ja9gnx-wq.myshopify.com`, requested and returned version `2026-10`. `.env.local` was confirmed ignored before requests. Credentials, request headers, cart capabilities, customer information and acquisition costs are excluded from this record. No Admin API or BLSTR API calls were made.
 
 ## Publication and discovery gate
