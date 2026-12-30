@@ -15,6 +15,7 @@ export function validateConfig(config: ShopifyConfig) {
 // Never propagate upstream messages, headers, request bodies or credentials to callers.
 export async function storefront<T>(config: ShopifyConfig, query: string, variables: Record<string, unknown> = {}, options: {
     mutation?: boolean;
+    fresh?: boolean;
     fetcher?: typeof fetch;
     wait?: (ms: number) => Promise<void>;
 } = {}): Promise<T> {
@@ -27,7 +28,7 @@ export async function storefront<T>(config: ShopifyConfig, query: string, variab
             const response = await fetcher(`https://${config.domain}/api/${config.version}/graphql.json`, {
                 method: 'POST', headers: { 'Content-Type': 'application/json', 'Shopify-Storefront-Private-Token': config.token },
                 body: JSON.stringify({ query, variables }), signal: AbortSignal.timeout(8000),
-                ...(options.mutation ? { cache: 'no-store' as const } : { next: { revalidate: 60 } }),
+                ...(options.mutation || options.fresh ? { cache: 'no-store' as const } : { next: { revalidate: 60 } }),
             });
             if (!response.ok)
                 error = new ShopifyError(response.status === 429 ? 'throttled' : 'http');

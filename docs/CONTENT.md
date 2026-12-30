@@ -1,5 +1,9 @@
 # Approved Client Content — Holo Market
 
+## Milestone 5 catalog observation — December 29, 2026
+
+Read-only Storefront discovery now exposes 766 products: 633 singles, 133 sealed, 42 multivariant products and 14 actual `frontpage` featured products. These are dated observations, not permanent marketing claims. Public game references return Pokémon and Pokémon Japan; all 172 set choices and condition choices come from actual mapped data, with condition limited to purchasable variants. No published slabs or verified grade mapping were found. Existing merchant product media is used; two absent images retain placeholders. See MILESTONE_5_REVIEW.md. This supersedes the earlier two-product/empty-featured observation below; no business facts or buying policies changed.
+
 ## Milestone 4 product source — December 27, 2026
 
 Shopify mode uses actual Storefront products, variant selling prices, images and availability; these are not permanent copy facts. Read-only discovery verified Crimson Invasion Booster Pack and Yanmega ex - 228/182. See SHOPIFY_DISCOVERY.md for observations. Missing descriptions and merchandising values remain absent. Public unplugged fields are allowlisted; condition/finish come from purchasable variant selectedOptions. Extended data stays private and unqueried. Mock mode retains explicit fictional labels. Checkout remains disabled. Previous milestone descriptions below are historical where they conflict.

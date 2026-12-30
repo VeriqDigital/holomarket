@@ -19,6 +19,8 @@ import { ProductCard } from "./product-card";
 import { FilterPanel } from "./filter-panel";
 import { dataMode } from '@/lib/shopify/server';
 import { LiveCatalog } from './live-catalog';
+import { Suspense } from 'react';
+import { CatalogLoading } from './catalog-loading';
 
 export function CatalogBrowser({
   params,
@@ -27,7 +29,7 @@ export function CatalogBrowser({
   params: SearchParams;
   collection?: Category;
 }) {
-  if (dataMode() === 'shopify') return <LiveCatalog params={params} collection={collection} />;
+  if (dataMode() === 'shopify') return <Suspense key={JSON.stringify([params, collection])} fallback={<CatalogLoading />}><LiveCatalog params={params} collection={collection} /></Suspense>;
   const state = readCatalogState(params, collection);
   const options = catalogOptions(products, state);
   const visible = queryProducts(products, state);

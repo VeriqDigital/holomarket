@@ -96,6 +96,12 @@ svg { flex-shrink: 0; }
 .hero-product { position: absolute; height: 480px; width: auto; max-width: none; top: -50px; left: 50%; transform: translateX(-50%) rotate(7deg); filter: drop-shadow(18px 20px 12px #05120988); }
 .hero-art-rule { position: absolute; width: 36%; height: 120%; top: -10%; left: 38%; transform: skew(-37deg); background: linear-gradient(180deg, #b6e8c52b, transparent); border-inline: 1px solid #94d7b02e; }
 .hero-art figcaption { position: absolute; bottom: 4px; left: 0; right: 0; text-align: center; color: var(--muted); font-size: 11px; letter-spacing: .06em; text-transform: uppercase; }
+/* Real photographs fit their own stage; the illustration keeps its cover treatment. */
+.hero-art.hero-art-live { height: auto; min-width: 0; width: 100%; max-width: 580px; justify-self: center; display: grid; gap: 14px; padding: 28px 16px; }
+.hero-live-media { position: relative; width: 100%; height: clamp(240px, 30vw, 350px); min-width: 0; }
+.hero-art-live .hero-product { object-fit: contain; object-position: center; max-width: 100%; transform: none; filter: none; }
+.hero-art-live figcaption { position: static; overflow-wrap: anywhere; line-height: 1.5; }
+.hero-live-media .live-image-placeholder { height: 100%; min-height: 0; }
 
 .discovery { padding-top: 16px; }
 .discovery-heading { font-size: 12px; color: var(--muted); margin-bottom: 12px; }
@@ -129,7 +135,7 @@ svg { flex-shrink: 0; }
 .result-count { color: var(--muted); font-size: 14px; white-space: nowrap; }
 .demo-note { font-size: 13px; color: var(--muted); padding-block: 13px 18px; line-height: 1.5; }
 .demo-note strong { color: var(--mint); font-weight: 600; }
-.product-grid { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 18px; align-items: start; }
+.product-grid { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 18px; align-items: stretch; }
 .product-card { border: 1px solid var(--rule); border-radius: 6px; padding: 12px; background: linear-gradient(145deg, #223127, #18231c); min-width: 0; }
 .product-card:hover { border-color: var(--rule-bright); }
 .product-media { aspect-ratio: 1.15; position: relative; display: flex; align-items: center; justify-content: center; overflow: clip; }
@@ -503,3 +509,30 @@ button:disabled { opacity: .65; cursor: not-allowed; transform: none; }
 /* Preserve the existing media composition when Shopify has no product image. */
 .live-image-placeholder { min-height: 280px; width: 100%; display: grid; place-items: center; padding: 2rem; color: var(--muted, #bfcec2); border: 1px solid #405a49; text-align: center; }
 .detail-copy select { max-width: 100%; }
+
+/* Live retail cards keep complete titles and anchor the purchase row together. */
+.live-product-card { display: flex; flex-direction: column; height: 100%; }
+.live-product-card .product-media { flex: 0 0 auto; aspect-ratio: 1; padding: 8px; }
+.live-product-card .product-meta { flex: 1; display: flex; flex-direction: column; }
+.live-product-card h3 { overflow-wrap: anywhere; }
+.card-identifiers, .card-attributes { color: var(--muted); font-size: 14px; line-height: 1.4; margin-top: 6px; overflow-wrap: anywhere; }
+.card-attributes { min-height: 1.4em; }
+.card-purchase { margin-top: auto; padding-top: 12px; }
+.live-product-card .availability { min-height: 2.8em; display: flex; align-items: center; justify-content: center; }
+.live-product-card .product-detail-link { width: 100%; }
+.is-sold-out .product-media { opacity: .65; }
+.catalog-pagination { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 14px; margin-top: 30px; }
+.active-filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 22px; }
+.active-filters a { display: inline-flex; align-items: center; gap: 10px; border: 1px solid var(--rule); padding: 8px 12px; min-height: 44px; font-size: 15px; overflow-wrap: anywhere; max-width: 100%; }
+.active-filters a:hover { border-color: var(--mint); }
+.searchable-select { display: grid; gap: 6px; position: relative; min-width: 0; }
+.combobox-help { color: var(--muted); font-size: 13px; line-height: 1.4; }
+.select-options { position: absolute; top: 100%; inset-inline: 0; z-index: 15; max-height: 260px; overflow-y: auto; list-style: none; background: var(--ink); border: 1px solid var(--rule-bright); box-shadow: 0 8px 20px #0006; }
+.select-options li { padding: 10px 12px; cursor: pointer; min-height: 44px; overflow-wrap: anywhere; }
+.select-options li:hover, .select-options li[data-active="true"] { background: #304d38; }
+.select-options [aria-selected="true"] { color: var(--mint); font-weight: 600; }
+.select-options .select-empty { color: var(--muted); cursor: default; }
+@media (max-width: 767px) {
+  .filter-form > .searchable-select { grid-column: auto; }
+  .catalog-pagination .button { font-size: 15px; padding-inline: 14px; }
+}

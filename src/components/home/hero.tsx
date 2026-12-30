@@ -27,9 +27,9 @@ export function Hero({ liveProduct, live = false }: { liveProduct?: LiveProduct;
             Shop Cards <Arrow />
           </Link>
         </div>
-        <figure className="hero-art">
+        <figure className={`hero-art${live ? ' hero-art-live' : ''}`}>
           <span className="hero-art-rule" aria-hidden="true" />
-          {live ? (liveProduct?.image ? <Image className="hero-product" src={liveProduct.image.url} alt={liveProduct.image.altText ?? liveProduct.title} width={480} height={560} sizes="(max-width: 767px) 330px, 470px" priority /> : <div className="live-image-placeholder">Product photography unavailable</div>) : <Image
+          {live ? <div className="hero-live-media">{liveProduct?.image ? <Image className="hero-product" src={liveProduct.image.url} alt={liveProduct.image.altText ?? liveProduct.title} fill sizes="(max-width: 767px) calc(100vw - 64px), (max-width: 1199px) 44vw, 540px" priority /> : <div className="live-image-placeholder">Product photography unavailable</div>}</div> : <Image
             className="hero-product"
             src={featured.image}
             alt={featured.imageAlt}
@@ -39,7 +39,7 @@ export function Hero({ liveProduct, live = false }: { liveProduct?: LiveProduct;
             priority
           />}
           <figcaption>
-            {live ? liveProduct?.title ?? 'Shopify inventory awaiting review' : 'Illustrated sample · Approved product photo pending'}
+            {live ? liveProduct?.title ?? 'Explore the catalog' : 'Illustrated sample · Approved product photo pending'}
           </figcaption>
         </figure>
       </div>

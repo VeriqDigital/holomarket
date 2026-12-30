@@ -41,7 +41,7 @@ export default async function Collection({
       </nav>
       <p className="eyebrow">Explore the collection</p>
       <h1>{collections[category].title}.</h1>
-      <p className="page-intro">{dataMode() === 'mock' ? collections[category].description : `Explore ${collections[category].title.toLowerCase()} from Shopify inventory.`}</p>
+      <p className="page-intro">{dataMode() === 'mock' ? collections[category].description : `Browse ${collections[category].title.toLowerCase()} and find your next collectible.`}</p>
       <CatalogBrowser params={await searchParams} collection={category} />
     </div>
   );

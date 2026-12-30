@@ -18,13 +18,20 @@ for (const width of [320, 375, 768, 1024, 1440, 1920]) {
         expect((await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze()).violations).toEqual([]);
         await page.screenshot({ path: `qa/artifacts/shopify-product-${width}.png`, fullPage: true });
         await page.goto('/shop');
-        await expect(page.getByRole('heading', { name: 'Crimson Invasion Booster Pack', exact: true })).toBeVisible();
+        await expect(page.locator('.product-card').first()).toBeVisible();
         await expect(page.locator('.product-grid')).not.toContainText('Sample');
+        await expect.poll(() => page.locator('.product-card img').first().evaluate(img => (img as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
+        await expect.poll(() => page.locator('.product-card img').evaluateAll(images => images.filter(image => {
+            const box = image.closest('.product-media')!.getBoundingClientRect(); return box.top < innerHeight && box.bottom > 0;
+        }).every(image => (image as HTMLImageElement).complete && (image as HTMLImageElement).naturalWidth > 0))).toBe(true);
+        await page.locator('.product-card img').evaluateAll(images => Promise.all(images.filter(image => {
+            const box = image.closest('.product-media')!.getBoundingClientRect(); return box.top < innerHeight && box.bottom > 0;
+        }).map(image => (image as HTMLImageElement).decode())));
         expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-        await page.screenshot({ path: `qa/artifacts/shopify-shop-${width}.png`, fullPage: true });
+        await page.screenshot({ path: `qa/artifacts/shopify-shop-${width}.png` });
     });
 }
-test('live links, filters, redirects, missing handles and empty collections are truthful', async ({ page }) => {
+test('live links, full-catalog filters, redirects, missing handles and featured selection are truthful', async ({ page }) => {
     const response = await page.goto(`/shop/${handle}?variant=69126062440668`);
     expect(response?.ok()).toBe(true);
     await expect(page).toHaveURL(`/products/${handle}?variant=69126062440668`);
@@ -39,12 +46,18 @@ test('live links, filters, redirects, missing handles and empty collections are 
     await page.goBack();
     await expect(page.getByRole('searchbox', { name: 'Search products', exact: true })).toHaveValue('Crimson');
     await page.goto('/collections/sealed');
+    await expect(page.locator('.product-card')).toHaveCount(24);
+    await expect(page.locator('.product-card').first()).toContainText('Sealed Products');
+    await page.goto('/collections/sealed?q=Crimson');
     await expect(page.locator('.product-grid')).toContainText('Crimson Invasion');
     await page.goto('/collections/singles');
+    await expect(page.locator('.product-card')).toHaveCount(24);
+    await expect(page.locator('.product-card').first()).toContainText('Card Singles');
+    await page.goto('/collections/singles?q=Yanmega');
     await expect(page.locator('.product-grid')).toContainText('Yanmega');
     await page.goto('/collections/singles?set=SV10%3A+Destined+Rivals&condition=Near+Mint&available=1');
     await expect(page.locator('.product-grid')).toContainText('Yanmega');
-    await page.goto('/collections/singles?condition=Damaged&available=1');
+    await page.goto('/collections/singles?q=Yanmega&condition=Damaged&available=1');
     await expect(page.getByRole('heading', { name: 'No products available.' })).toBeVisible();
     await page.goto('/products/yanmega-ex-228-182-sv10-destined-rivals-228-182?variant=68759670882524');
     await expect(page.getByLabel('Choose variant')).toHaveCount(0);
@@ -55,8 +68,7 @@ test('live links, filters, redirects, missing handles and empty collections are 
     await page.goto('/collections/graded');
     await expect(page.getByRole('heading', { name: 'No slabs available.' })).toBeVisible();
     await page.goto('/');
-    await expect(page.getByText('No featured products are currently visible.', { exact: false })).toBeVisible();
-    await expect(page.locator('#catalog .product-card')).toHaveCount(0);
+    expect(await page.locator('#catalog .product-card').count()).toBeGreaterThan(0);
     await page.goto('/cart');
     await expect(page.getByText('Checkout is not yet enabled for customers.', { exact: false })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Continue to Shopify checkout' })).toHaveCount(0);

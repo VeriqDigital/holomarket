@@ -1,5 +1,11 @@
 # Project Brief — Holo Market
 
+## Current alignment — Milestone 5 (December 29, 2026)
+
+Full-catalog filtering/refinement is implemented for review on `feature/full-catalog-integration`, targeting main. Read-only discovery verified 766 published products (633 singles, 133 sealed), 42 multivariant products, 172 set values and 14 actual `frontpage` FEATURED products. Native keyword/set matching combines with a bounded 60-second server cache for complete same-variant filtering, counts, sorting and previous/next navigation. Searchable choices, active-filter removal and aligned retail cards preserve Option C. No graded records/grade mapping are verified. See [MILESTONE_5_REVIEW.md](MILESTONE_5_REVIEW.md) for evidence, freshness, limits and tests. This supersedes historical two-product/empty-FEATURED and current-page-filter limitations below.
+
+The user reports bulk publication and manual enablement of BLSTR's native Headless setting. Automatic publication of the next real card remains pending verification. No merchant writes, Admin/BLSTR API, new infrastructure, checkout activation, merge or deployment. Mock mode, seller portal, cart protections and noindex/nofollow remain intact.
+
 ## Current alignment — Milestone 4 (December 27, 2026)
 
 December 28 follow-up: the user manually verified both visible products, live cart operations, stock adjustments, subtotals and disabled checkout. PR #7 adds variant-stock/quantity UX, cart layout/thumbnails and verified adjustment feedback with regression coverage. Latest manual-review refinements add distinct initial loading/error states with a responsive skeleton and retained snapshots, and remove Request more in favor of physical-stock caps. Unknown stock remains unknown; Shopify validates mutations. See MILESTONE_4_REVIEW.md. Full-catalog filtering and automatic HM1 publication are next-milestone work; no Shopify administration or checkout activation is authorized here.

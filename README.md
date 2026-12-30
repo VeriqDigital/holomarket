@@ -1,4 +1,10 @@
-# Holo Market — Milestone 4 Shopify integration
+# Holo Market — Milestone 5 catalog integration
+
+Milestone 5 adds complete catalog filters, searchable real-data choices, matching counts, previous/next navigation and aligned product cards while preserving Option C and the existing commerce safeguards. Read-only discovery verified 766 published products and 14 actual FEATURED products. See [Milestone 5 review](docs/MILESTONE_5_REVIEW.md) for architecture, cache freshness/limits, performance, test evidence and merchant follow-up. Automatic BLSTR publication still awaits the next real card. No merchant data changes, checkout activation, merge or deployment.
+
+Read-only full discovery: `node --env-file=.env.local scripts/shopify-catalog-discovery.mjs`; filtering/performance smoke: `node --env-file=.env.local scripts/shopify-catalog-smoke.mjs`. Keep the private token server-only and `SHOPIFY_CHECKOUT_ENABLED=false`.
+
+## Milestone 4 integration foundation
 
 Milestone 4 adds an explicit server-configured Shopify catalog and cart alongside the preserved mock storefront. Checkout remains disabled by default. No deployment, merge or Shopify administration is included.
 
