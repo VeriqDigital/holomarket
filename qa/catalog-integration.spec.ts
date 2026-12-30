@@ -83,7 +83,8 @@ test('keyboard combobox, empty results, invalid cursor, API errors and missing i
     await expect(page.getByRole('img', { name: 'Product image unavailable' })).toHaveCount(0); // Media link is decorative.
     await expect(page.locator('.live-image-placeholder')).toBeVisible();
     await page.goto('/shop?q=Synthetic+unknown+inventory');
-    await expect(page.locator('.product-card')).toContainText('Stock quantity not provided');
+    await expect(page.locator('.live-product-card:visible')).toHaveCount(1);
+    await expect(page.locator('.live-product-card:visible')).toContainText('Stock quantity not provided');
 });
 test('catalog loading is announced while an upstream search is pending', async ({ page }) => {
     await page.goto('/shop?q=loading-fixture', { waitUntil: 'commit' });

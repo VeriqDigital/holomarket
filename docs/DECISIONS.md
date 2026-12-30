@@ -1,5 +1,9 @@
 # Project Decisions Log — Holo Market
 
+## PR #8 review — Sort labels, combobox selection and hero photography
+
+Source: user review request on the existing `feature/full-catalog-integration` branch. Keep Shopify sorting semantics and legacy URL values; explicitly label default browsing Catalog order and keyword results Relevance. Distinguish combobox drafts from selected catalog values, accept keyboard/Tab confirmation, cancel with Escape and clearly announce unmatched/discarded drafts. Contain live hero photos above an in-flow caption without cropping, rotation or image processing. Preserve Option C, actual FEATURED order and first-sealed-product hero selection; independent merchant-managed homepage content is deferred to a later milestone. No commerce, Shopify settings/data/publication/authentication, merge or deployment changes. Follow-up evidence is recorded in MILESTONE_5_REVIEW.md.
+
 ## 2026-12-29 — Full catalog filters and storefront refinement (latest)
 
 Source: user's Milestone 5 brief and read-only discovery of 766 published products. Status: implemented for PR review on `feature/full-catalog-integration` against main. Preserve Option C, mock/seller/cart boundaries and launch protection; no Shopify writes or checkout activation.

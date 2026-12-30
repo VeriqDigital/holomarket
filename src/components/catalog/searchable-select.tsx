@@ -1,37 +1,76 @@
 'use client';
-import { useId, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
+import { matchingChoices, resolveChoice } from '@/lib/catalog/combobox';
 
 export function SearchableSelect({ name, label, options, value }: { name: string; label: string; options: string[]; value: string }) {
     const id = useId();
     const allLabel = `All ${label.toLowerCase()}${label === 'Category' ? '' : 's'}`;
     const root = useRef<HTMLDivElement>(null);
+    const list = useRef<HTMLUListElement>(null);
     const [selected, setSelected] = useState(value);
     const [text, setText] = useState(value);
     const [open, setOpen] = useState(false);
-    const [active, setActive] = useState(0);
-    const choices = ['', ...options.filter(v => v.toLocaleLowerCase().includes(text.toLocaleLowerCase()))];
-    const choose = (choice: string) => { setSelected(choice); setText(choice); setOpen(false); };
+    const [active, setActive] = useState(-1);
+    const [notice, setNotice] = useState('');
+    const choices = matchingChoices(options, text);
+    const unmatched = text.trim() !== '' && choices.length === 0;
+    const current = selected ? `“${selected}”` : allLabel;
+    const choose = (choice: string) => {
+        setSelected(choice); setText(choice); setOpen(false); setActive(-1);
+        setNotice(`Selected: ${choice || allLabel}. Apply filters to update results.`);
+    };
+    const settle = () => {
+        const result = resolveChoice(options, text, selected, open && active >= 0 ? choices[active] : undefined);
+        if (result.accepted) choose(result.value);
+        else {
+            setText(selected); setOpen(false); setActive(-1);
+            setNotice(`“${text}” was not selected. Kept ${current}.`);
+        }
+    };
+    useEffect(() => {
+        if (open && active >= 0) (list.current?.children[active] as HTMLElement | undefined)?.scrollIntoView({ block: 'nearest' });
+    }, [active, open]);
+    const help = text !== selected
+        ? notice || (unmatched ? `No matching ${label.toLowerCase()}s. Choose an available option or press Escape to keep ${current}.`
+            : `Search text only. Use Arrow keys and Enter to choose. Tab accepts a highlighted or exact match; otherwise keeps ${current}.`)
+        : notice || `Selected: ${selected || allLabel}. Type to search, then choose an option.`;
     return <div className="searchable-select" ref={root} onBlur={event => {
-        if (!root.current?.contains(event.relatedTarget)) { setOpen(false); setText(selected); }
+        if (!root.current?.contains(event.relatedTarget)) settle();
     }}>
         <label htmlFor={id}>{label}</label>
         <input type="hidden" name={name} value={selected}/>
         <input id={id} role="combobox" autoComplete="off" aria-autocomplete="list" aria-expanded={open} aria-controls={`${id}-options`}
-            aria-activedescendant={open ? `${id}-option-${Math.min(active, choices.length - 1)}` : undefined}
-            value={text} placeholder={allLabel} onFocus={() => { setOpen(true); setActive(0); }}
-            onClick={() => setOpen(true)} onChange={e => { setText(e.target.value); setOpen(true); setActive(0); }}
+            aria-describedby={`${id}-help`} aria-invalid={unmatched || undefined}
+            aria-activedescendant={open && active >= 0 ? `${id}-option-${active}` : undefined}
+            value={text} placeholder={allLabel} onFocus={() => { setOpen(true); setActive(-1); }}
+            onClick={() => setOpen(true)} onChange={e => { setText(e.target.value); setOpen(true); setActive(-1); setNotice(''); }}
             onKeyDown={event => {
-                if (event.key === 'Escape') { setOpen(false); setText(selected); }
+                if (event.nativeEvent.isComposing) return;
+                if (event.key === 'Escape') {
+                    event.preventDefault(); setOpen(false); setText(selected); setActive(-1); setNotice(`Selection unchanged: ${current}.`);
+                }
                 if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
                     event.preventDefault(); setOpen(true);
-                    setActive(i => Math.max(0, Math.min(choices.length - 1, i + (event.key === 'ArrowDown' ? 1 : -1))));
+                    const step = event.key === 'ArrowDown' ? 1 : -1;
+                    setActive(index => {
+                        if (!choices.length) return -1;
+                        if (index < 0) return step === 1 ? 0 : choices.length - 1;
+                        return Math.max(0, Math.min(choices.length - 1, index + step));
+                    });
                 }
-                if (event.key === 'Enter' && open) { event.preventDefault(); choose(choices[Math.min(active, choices.length - 1)]); }
+                // Tab moves focus normally; onBlur resolves its draft once.
+                if (event.key === 'Enter' && open) {
+                    event.preventDefault();
+                    const result = resolveChoice(options, text, selected, active >= 0 ? choices[active] : undefined);
+                    if (result.accepted) choose(result.value);
+                    else setNotice('Choose an available option before applying this filter.');
+                }
             }}/>
-        {open && <ul id={`${id}-options`} role="listbox" aria-label={label} className="select-options">
+        <p id={`${id}-help`} className="combobox-help" aria-live="polite">{help}</p>
+        {open && <ul ref={list} id={`${id}-options`} role="listbox" aria-label={label} className="select-options">
             {choices.map((choice, index) => <li key={choice} id={`${id}-option-${index}`} role="option" aria-selected={selected === choice} data-active={active === index}
                 onMouseDown={e => e.preventDefault()} onClick={() => choose(choice)}>{choice || allLabel}</li>)}
-            {choices.length === 1 && text && <li role="presentation" className="select-empty">No matching values</li>}
+            {!choices.length && <li role="presentation" className="select-empty">No matching values</li>}
         </ul>}
     </div>;
 }

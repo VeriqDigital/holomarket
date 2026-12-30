@@ -2,6 +2,18 @@
 
 December 29, 2026. Branch: `feature/full-catalog-integration`, targeting `main`. Preserve Option C, explicit mock mode, seller privacy, cart safeguards and noindex/nofollow. Checkout remains disabled. All merchant discovery and live smoke operations were read-only Storefront API 2026-10 requests. No Admin/BLSTR integration, merchant/configuration/publication writes, external index/database, dependency changes, merge or deployment.
 
+## PR #8 review refinements
+
+The Shopify default sort is explicitly labeled **Catalog order**, or **Relevance** during keyword search. The existing `sort=featured` URL value and ordering semantics remain compatible; homepage FEATURED collection order and first-sealed-product hero selection are unchanged. The label was already conditional in the original milestone implementation; this follow-up separates the Shopify label map and adds regression coverage so the shared mock “Featured” label cannot leak into live sorting.
+
+Game, Set and Condition comboboxes distinguish search drafts from selected values. Enter selects an option reached with Arrow keys or an exact case-insensitive match; Tab moves focus normally and accepts the highlighted/exact match. Partial or unmatched drafts revert to the prior selection on blur/Tab, with an explicit announcement. Escape cancels the draft and retains focus. Unmatched input has `aria-invalid` and linked, live feedback; Enter cannot silently submit it. Empty input clears the filter when confirmed. Canonical catalog spelling is retained in form values. Selected choices still require Apply filters to change results.
+
+Real hero photography now uses a bounded responsive media area with `object-fit: contain`, no rotation or negative offset, and an in-flow caption. Full product imagery remains visible with its original proportions, including portrait and landscape sources. Mock illustration styling and Option C typography, colors, composition and decorative background remain intact. No photography/background processing or Shopify data changes. The server's existing FEATURED retrieval and first-sealed selection code were not edited.
+
+Follow-up verification: lint, strict typecheck, all **58 unit tests** and production build passed. Browser results: **25 catalog/combobox/hero**, **16 existing synthetic cart**, **8 mock homepage** and **6 read-only live hero** tests passed. Synthetic portrait/landscape and real-image geometry checks cover 320, 375, 768, 1024, 1440 and 1920px, including no overlap with header, copy, caption or adjacent sections. Screenshots are ignored under `qa/artifacts/pr8-hero-{shape|live}-{width}.png`. Actual hero source/caption are compared with the first sealed product in FEATURED, following a preceding single in the synthetic collection. Test locators scope to visible controls/results and wait for loaded product cards to exclude temporary hidden React streaming trees and loading placeholders.
+
+Reproduce the focused synthetic run with `QA_SHOPIFY_FIXTURES=1`, `QA_PORT=3200`, then `npm.cmd run test:e2e -- qa/pr8-refinements.spec.ts qa/catalog-integration.spec.ts qa/shopify-ux.spec.ts`. Run mock homepage QA with explicit mock mode and `qa/homepage.spec.ts`; use the existing opt-in read-only live environment with `qa/hero-live.spec.ts`. No live cart mutations, merchant writes, authentication/checkout changes, merge or deployment were performed.
+
 ## Verified accessible inventory
 
 The token exposed **766 distinct products**, completely traversed in eight 100-product requests. This is accessible storefront inventory at inspection, not an Admin inventory total or a stock promise.

@@ -31,6 +31,7 @@ const products = [
     product('qa-read-error', 'Synthetic retrieval failure', [variant(112, 4)]),
 ];
 products.find(p => p.handle === 'qa-no-image').featuredImage = null;
+const heroProduct = { ...products.find(p => p.handle === 'qa-default'), productType: 'Sealed Products', featuredImage: { ...image, url: 'https://cdn.shopify.com/s/files/synthetic-hero.png', width: 1200, height: 800 } };
 // Catalog mutation fixtures are isolated in this preload, never merchant data.
 for (let i = 0; i < 55; i++) {
     const item = product(`qa-catalog-${i}`, `Synthetic catalog ${String(i).padStart(3, '0')}${i === 52 ? ' with a very long descriptive collectible title that remains completely readable on small screens' : ''}`, [variant(200 + i, i === 54 ? 0 : 2, { availableForSale: i !== 54, price: money(i + 1) })]);
@@ -60,7 +61,7 @@ globalThis.fetch = async (input, init) => {
         const matching = products.filter(p => (!set || p.metafields.some(f => f.key === 'set_name' && f.value === set)) && words.every(w => p.title.toLowerCase().includes(w)));
         data = { search: { ...connection(matching.map(({ id }) => ({ id }))), totalCount: matching.length } };
     }
-    else if (query.startsWith('query Collection(')) data = { collection: { products: connection([]) } };
+    else if (query.startsWith('query Collection(')) data = { collection: { products: connection(variables.handle === 'frontpage' ? [products[0], heroProduct] : []) } };
     else if (query.startsWith('query Cart(')) {
         const cart = carts.get(variables.id) ?? null;
         if (cart?.lines.nodes.some(line => line.merchandise.product.handle === 'qa-read-error') && !failedRetrievals.has(cart.id)) {
