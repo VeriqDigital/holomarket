@@ -6,7 +6,7 @@ test("CSV metadata accepts case-insensitive extensions and exact size limit with
   assert.match(validateCollectionFile({ name: "demo.png", size: 10 })!, /csv/);
   assert.match(validateCollectionFile({ name: "demo.csv.exe", size: 10 })!, /csv/);
   assert.match(validateCollectionFile({ name: "empty.csv", size: 0 })!, /empty/);
-  assert.match(validateCollectionFile({ name: "large.csv", size: collectionLimits.fileBytes + 1 })!, /10 MB/);
+  assert.match(validateCollectionFile({ name: "large.csv", size: collectionLimits.fileBytes + 1 })!, /3 MiB/);
 });
 test("compensation preferences match confirmed direction", () => {
   assert.deepEqual(compensationOptions, ["Cash", "Store credit", "No preference"]);

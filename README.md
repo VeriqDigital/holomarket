@@ -1,4 +1,8 @@
-# Holo Market — Milestone 5 catalog integration
+# Holo Market — Milestone 6 seller submissions
+
+The seller portal supports CSV and manual card lists. Delivery defaults to disabled. See [Milestone 6 review](docs/MILESTONE_6_REVIEW.md) for the configuration, gateway requirements, privacy review and synthetic delivery tests.
+
+## Milestone 5 catalog integration
 
 Milestone 5 adds complete catalog filters, searchable real-data choices, matching counts, previous/next navigation and aligned product cards while preserving Option C and the existing commerce safeguards. Read-only discovery verified 766 published products and 14 actual FEATURED products. See [Milestone 5 review](docs/MILESTONE_5_REVIEW.md) for architecture, cache freshness/limits, performance, test evidence and merchant follow-up. Automatic BLSTR publication still awaits the next real card. No merchant data changes, checkout activation, merge or deployment.
 
@@ -52,13 +56,9 @@ The browser runner owns a production preview on port 3000 by default. Set `QA_PO
 
 Full-page screenshots are generated at `qa/artifacts/{home,shop,sealed,singles,graded,product,single,slab,cart}-{width}.png`, with menu/filter/empty states alongside. Artifacts are local and ignored by Git. See [Milestone 2 review](docs/MILESTONE_2_REVIEW.md) for exact results, screenshot links and manual verification limits.
 
-## Seller frontend
+## Seller portal
 
-/sell explains collection intake and links to /sell/submit. The primary local workflow selects one fictional DeckTradr/Collectr CSV export, chooses cash/store credit/no preference, collects fictional contact information and reviews file metadata/details. Filename/size checks use a provisional 10 MB limit; CSV contents are never read or parsed. No upload, transmission, persistence, offer or receipt occurs. Clear, completion, reload and leaving discard the draft.
-
-/sell/manual isolates the earlier four-step raw/graded entry prototype, including optional temporary photos, pending client confirmation. Existing components and object-URL lifecycle remain intact. Seller code stays separate from the persistent demo cart.
-
-See [Milestone 3.5 review](docs/MILESTONE_3_5_REVIEW.md) for confirmed requirements, provisional decisions, validation and integration questions. Historical [Milestone 3 review](docs/MILESTONE_3_REVIEW.md) describes the retained secondary prototype. CSV browser captures are qa/artifacts/collection-{empty,selected,review}-{375,768,1440}.png.
+Use /sell/submit for a CSV up to 3 MiB or /sell/manual for up to 50 raw and graded entries. Both support email or phone, optional notes, compensation preferences and review. With delivery disabled, use fictional details in the local preview. The browser runner disables delivery unless the isolated seller fixture is selected. The fixture uses synthetic provider responses.
 
 ## Implementation boundaries
 
@@ -72,7 +72,7 @@ See [Milestone 3.5 review](docs/MILESTONE_3_5_REVIEW.md) for confirmed requireme
 
 ## Preview and brand protection
 
-All routes retain `noindex,nofollow` metadata and `X-Robots-Tag` headers. No production canonical, sitemap, commerce schema, analytics, API endpoints or deployment configuration is added. Noindex is not access control; shared preview protection is a hosting decision outside this milestone.
+All routes retain `noindex,nofollow` metadata and `X-Robots-Tag` headers. Noindex is not access control. Shared preview protection is a hosting decision outside this milestone.
 
 The official `public/brand/HoloMarketLogo.webp` is unchanged. Lilita One and Barlow Semi Condensed are existing self-hosted OFL provisional fonts; the exact licensed flyer typography and approved Pokémon product/store photography remain outstanding. `public/catalog/` contains original format placeholders, reproducible with `node scripts/create-sample-art.mjs`. References stay private under `docs/references/`; no art is scraped or extracted from them.
 

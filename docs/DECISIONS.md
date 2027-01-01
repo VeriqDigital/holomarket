@@ -1,5 +1,9 @@
 # Project Decisions Log — Holo Market
 
+## Milestone 6 — Seller intake
+
+The user authorized email-based manual review of CSV and individual card submissions. Preserve Option C and local-only preview when unavailable. Use Resend with a verified sender, Turnstile, a trusted rate-limited gateway and provider idempotency. Use a 3 MiB CSV ceiling for the proposed host. Remove optional photo fields to minimize data collection. Public activation, DNS, live delivery and privacy policy changes require separate approval. See [Milestone 6 review](MILESTONE_6_REVIEW.md).
+
 ## PR #8 review — Sort labels, combobox selection and hero photography
 
 Source: user review request on the existing `feature/full-catalog-integration` branch. Keep Shopify sorting semantics and legacy URL values; explicitly label default browsing Catalog order and keyword results Relevance. Distinguish combobox drafts from selected catalog values, accept keyboard/Tab confirmation, cancel with Escape and clearly announce unmatched/discarded drafts. Contain live hero photos above an in-flow caption without cropping, rotation or image processing. Preserve Option C, actual FEATURED order and first-sealed-product hero selection; independent merchant-managed homepage content is deferred to a later milestone. No commerce, Shopify settings/data/publication/authentication, merge or deployment changes. Follow-up evidence is recorded in MILESTONE_5_REVIEW.md.

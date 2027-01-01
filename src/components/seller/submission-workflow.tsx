@@ -7,8 +7,9 @@ import { CardEditor } from "./card-editor";
 import { CardSummary } from "./card-summary";
 import { ContactForm } from "./contact-form";
 import { ConfirmDialog } from "./confirm-dialog";
+import { Completion, Review, SellerNotice } from "./review";
 
-export function SubmissionWorkflow() {
+export function SubmissionWorkflow({ siteKey }: { siteKey: string | null }) {
   const state = useSellerSubmission();
   const heading = useRef<HTMLHeadingElement>(null);
   const signature = `${state.step}-${state.completed}-${state.draft?.id ?? ""}`;
@@ -34,11 +35,7 @@ export function SubmissionWorkflow() {
   );
   return (
     <div className="seller-workflow">
-      <div className="seller-notice">
-        <strong>Frontend demonstration only.</strong> Use fictional card and
-        contact details. Nothing is submitted to Holo Market. Entries and photos
-        are temporary and are lost when this page is reloaded or left.
-      </div>
+      {!state.completed && <SellerNotice siteKey={siteKey} />}
       <ol className="seller-steps" aria-label="Submission progress">
         {steps.map((label, index) => (
           <li
@@ -64,12 +61,12 @@ export function SubmissionWorkflow() {
           <div className="seller-step-intro">
             <p className="eyebrow">
               {state.completed
-                ? "Local demonstration"
+                ? "Seller portal"
                 : `Step ${state.step + 1} of 4`}
             </p>
             <h2 ref={heading} tabIndex={-1} id="seller-step-heading">
               {state.completed
-                ? "Preview complete. Nothing sent."
+                ? state.reference ? "Submission accepted" : "Local preview complete"
                 : steps[state.step]}
             </h2>
           </div>
@@ -77,33 +74,7 @@ export function SubmissionWorkflow() {
             {state.message}
           </p>
           {state.completed ? (
-            <div className="seller-complete">
-              <p>
-                <strong>No submission was received by Holo Market.</strong> This
-                was a local demonstration. No card details, contact information
-                or photographs were transmitted, and no offer or tracking number
-                was created.
-              </p>
-              <div className="seller-actions">
-                <button
-                  className="button button-primary"
-                  type="button"
-                  onClick={() => state.setCompleted(false)}
-                >
-                  Return to final review
-                </button>
-                <button
-                  className="button seller-secondary"
-                  type="button"
-                  onClick={() => state.setConfirmation("clear")}
-                >
-                  Start a new preview
-                </button>
-              </div>
-              <Link className="text-link" href="/sell">
-                Back to seller information →
-              </Link>
-            </div>
+            <Completion reference={state.reference ?? ""} onReset={state.clear} />
           ) : (
             <>
               {state.step === 0 && (
@@ -148,8 +119,7 @@ export function SubmissionWorkflow() {
                         <div className="seller-empty">
                           <h3>Your card list starts here.</h3>
                           <p>
-                            Choose raw or graded above. Photos are optional in
-                            this preview.
+                            Choose raw or graded above.
                           </p>
                         </div>
                       )}
@@ -169,8 +139,7 @@ export function SubmissionWorkflow() {
               {state.step === 1 && (
                 <>
                   <p className="seller-step-description">
-                    Check names, card attributes, quantities and temporary
-                    photos. Edit or remove any entry before continuing.
+                    Check names, card attributes, and quantities. Edit or remove any entry before continuing.
                   </p>
                   {summary}
                   <div className="seller-actions">
@@ -195,90 +164,28 @@ export function SubmissionWorkflow() {
                 <ContactForm
                   contact={state.contact}
                   onChange={state.setContact}
+                  compensation={state.compensation}
+                  onCompensation={state.setCompensation}
                   errors={state.contactErrors}
                   onContinue={state.next}
                   onBack={() => state.go(1)}
                 />
               )}
               {state.step === 3 && (
-                <>
-                  <p className="seller-step-description">
-                    Review everything below. Completing this demo only changes
-                    this page; it does not send a submission or request an
-                    offer.
-                  </p>
+                <Review siteKey={siteKey} contact={state.contact} compensation={state.compensation}
+                  collection={{ type: "manual", cards: state.cards }}
+                  onComplete={state.complete} onEditContact={() => state.go(2)}>
                   {summary}
-                  <section
-                    className="seller-contact-review"
-                    aria-labelledby="contact-review-heading"
-                  >
-                    <div className="seller-section-heading">
-                      <h3 id="contact-review-heading">
-                        Contact information (fictional)
-                      </h3>
-                      <button
-                        type="button"
-                        className="text-link seller-text-button"
-                        onClick={() => state.go(2)}
-                      >
-                        Edit contact information
-                      </button>
-                    </div>
-                    <dl className="seller-attributes">
-                      <div>
-                        <dt>Name</dt>
-                        <dd>
-                          {state.contact.firstName} {state.contact.lastName}
-                        </dd>
-                      </div>
-                      <div>
-                        <dt>Email</dt>
-                        <dd>{state.contact.email}</dd>
-                      </div>
-                      {state.contact.phone && (
-                        <div>
-                          <dt>Phone</dt>
-                          <dd>{state.contact.phone}</dd>
-                        </div>
-                      )}
-                    </dl>
-                    {state.contact.notes && (
-                      <p className="seller-notes">
-                        <strong>Additional notes:</strong> {state.contact.notes}
-                      </p>
-                    )}
-                  </section>
-                  <p className="seller-notice">
-                    Demonstration only. Holo Market will not receive these
-                    details or photos. No business terms, acceptance or offer
-                    are implied.
-                  </p>
-                  <div className="seller-actions">
-                    <button
-                      type="button"
-                      className="button button-primary"
-                      onClick={state.complete}
-                    >
-                      Complete demo preview
-                    </button>
-                    <button
-                      type="button"
-                      className="button seller-secondary"
-                      onClick={() => state.go(2)}
-                    >
-                      Back to contact information
-                    </button>
-                  </div>
-                </>
+                </Review>
               )}
             </>
           )}
         </div>
-        <aside
+        {!state.completed && <aside
           className="seller-session-info"
           aria-labelledby="session-heading"
         >
-          <p className="eyebrow">Your local preview</p>
+          <p className="eyebrow">Your draft</p>
           <h2 id="session-heading">The collection so far.</h2>
           <p className="seller-entry-count">
             {state.cards.length}{" "}
@@ -286,49 +193,41 @@ export function SubmissionWorkflow() {
             {state.totalQuantity} {state.totalQuantity === 1 ? "card" : "cards"}
           </p>
           <p>
-            Not saved or sent. Review all details before completing the
-            demonstration.
+            Review your entries before continuing.
           </p>
           <p className="stock-note">
-            This interface supports up to {sellerLimits.cards} entries. Actual
-            intake requirements and buying policies are still to be confirmed.
+            For more than {sellerLimits.cards} entries, <Link href="/sell/submit" className="text-link">use a CSV</Link>.
           </p>
-          <button
+          {state.step !== 3 && <button
             type="button"
             className="text-link seller-text-button"
             onClick={() => state.setConfirmation("clear")}
           >
             Clear submission
-          </button>
-        </aside>
+          </button>}
+        </aside>}
       </div>
       {state.confirmation && (
         <ConfirmDialog
           title={
             state.confirmation === "clear"
-              ? "Clear this local submission?"
+              ? "Clear this draft?"
               : "Remove this card?"
           }
           description={
             state.confirmation === "clear"
-              ? "All saved entries, unsaved card details, temporary photos and contact information will be removed from this page. This cannot be undone."
-              : "This entry and its temporary photo selections will be removed from the local preview."
+              ? "All saved entries, unsaved card details and contact information will be removed from this page. This cannot be undone."
+              : "This entry will be removed from your draft."
           }
           confirmLabel={
             state.confirmation === "clear"
-              ? "Clear local submission"
+              ? "Clear draft"
               : "Remove card"
           }
           onConfirm={state.confirm}
           onCancel={() => state.setConfirmation(null)}
         />
       )}
-      <noscript>
-        <p className="seller-notice">
-          JavaScript is required for this local preview. No submission service
-          is available.
-        </p>
-      </noscript>
     </div>
   );
 }

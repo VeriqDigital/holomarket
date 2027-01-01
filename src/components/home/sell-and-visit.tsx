@@ -1,3 +1,4 @@
+import { sellerSiteKey } from "@/lib/seller/server";
 import { Arrow } from "@/components/ui/arrow";
 import { site } from "@/lib/site-config";
 import Link from "next/link";
@@ -24,6 +25,7 @@ function LocationIcon() {
 }
 
 export function SellAndVisit() {
+  const enabled = !!sellerSiteKey();
   return (
     <>
       <section
@@ -39,8 +41,7 @@ export function SellAndVisit() {
               Sell to <span>us.</span>
             </h2>
             <p>
-              Have cards to sell? Explore the proposed submission interface for
-              collections with a DeckTradr or Collectr CSV export.
+              Have cards to sell? List individual cards or upload a collection CSV for manual review.
             </p>
           </div>
           <div className="seller-preview">
@@ -75,14 +76,14 @@ export function SellAndVisit() {
               />
             </svg>
             <p>Collection submissions</p>
-            <span>Try the local frontend preview</span>
+            <span>{enabled ? "CSV or manual entry" : "Try the local frontend preview"}</span>
           </div>
           <div className="seller-information">
             <Link className="button seller-home-link" href="/sell">
               Sell to Holo Market <Arrow />
             </Link>
             <p className="seller-status">
-              Frontend demo · Nothing sent or offered
+              {enabled ? "Cash or store credit offers may vary" : "Online submissions unavailable · Nothing sent"}
             </p>
           </div>
         </div>

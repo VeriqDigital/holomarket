@@ -1,60 +1,53 @@
 import { test, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import { mkdirSync } from "node:fs";
-for (const width of [375, 768, 1440]) {
+for (const width of [320, 375, 768, 1024, 1440, 1920]) {
   test(`collection CSV local journey and accessibility at ${width}px`, async ({ page }) => {
     const sent: string[] = [];
-    page.on("request", r => { if (r.method() !== "GET" && r.method() !== "HEAD" || /sample-collection.csv|demo%40example.com|DemoSeller/.test(r.url())) sent.push(r.url()); });
-    await page.addInitScript(() => { Storage.prototype.setItem = () => { throw new Error("Seller must not write storage"); }; });
+    page.on("request", request => {
+      if (!["GET", "HEAD"].includes(request.method()) || /sample-collection.csv|demo%40example.com/.test(request.url())) sent.push(request.url());
+    });
     await page.setViewportSize({ width, height: 950 });
     await page.goto("/sell/submit");
-    const capture = async (state: string) => {
-      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-      expect((await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze()).violations).toEqual([]);
-      mkdirSync("qa/artifacts", { recursive: true });
-      await page.evaluate(() => window.scrollTo({ top: 0, left: 0, behavior: "instant" }));
-      await page.screenshot({ path: `qa/artifacts/collection-${state}-${width}.png`, fullPage: true });
-    };
-    await capture("empty");
-    await page.getByRole("button", { name: "Continue to contact information" }).click();
+    await expect(page.locator(".seller-notice")).toContainText("Online submissions are unavailable");
+    await page.getByRole("button", { name: /Continue to contact/ }).click();
     await expect(page.locator("#csv-error")).toContainText("Select a collection CSV");
     const input = page.getByLabel("Collection CSV", { exact: true });
-    await input.setInputFiles({ name: "bad.txt", mimeType: "text/plain", buffer: Buffer.from("demo") });
-    await expect(page.locator("#csv-error")).toContainText(".csv");
-    await input.setInputFiles({ name: "empty.csv", mimeType: "text/csv", buffer: Buffer.from("") });
-    await expect(page.locator("#csv-error")).toContainText("empty");
-    await input.setInputFiles({ name: "big.csv", mimeType: "text/csv", buffer: Buffer.alloc(10 * 1024 * 1024 + 1) });
-    await expect(page.locator("#csv-error")).toContainText("10 MB");
-    const fixture = { name: "sample-collection.csv", mimeType: "text/csv", buffer: Buffer.from("fictional sample; contents deliberately unparsed") };
+    const fixture = { name: "sample-collection.csv", mimeType: "text/csv", buffer: Buffer.from("Name,Count\nFern,2") };
+    for (const bad of [{ ...fixture, name: "bad.exe" }, { ...fixture, buffer: Buffer.alloc(0) }, { ...fixture, buffer: Buffer.alloc(3145729) }]) {
+      await input.setInputFiles(bad);
+      await expect(page.locator("#csv-error")).not.toBeEmpty();
+    }
     await input.setInputFiles(fixture);
-    await expect(page.getByText("Selected locally:")).toContainText(fixture.name);
     await page.getByRole("button", { name: "Remove CSV" }).click();
-    await expect(input).toHaveValue("");
+    await expect(input).toBeFocused();
+    await input.setInputFiles({ ...fixture, name: "replaced.csv" });
     await input.setInputFiles(fixture);
-    for (const preference of ["Cash", "Store credit", "No preference"]) { await page.getByRole("radio", { name: preference, exact: true }).check(); await expect(page.getByRole("radio", { name: preference, exact: true })).toBeChecked(); }
-    await page.getByRole("radio", { name: "Store credit", exact: true }).check();
-    await capture("selected");
-    await page.getByRole("button", { name: "Continue to contact information" }).click();
-    await page.getByLabel("First name", { exact: true }).fill("DemoSeller");
-    await page.getByLabel("Last name", { exact: true }).fill("Preview");
-    await page.getByLabel("Email address", { exact: true }).fill("demo@example.com");
-    await page.getByRole("button", { name: "Continue to final review" }).click();
-    await expect(page.locator(".collection-review")).toContainText("Store credit");
-    await expect(page.locator(".collection-review")).toContainText("DemoSeller Preview");
-    await expect(page.locator(".collection-review")).toContainText(fixture.name);
-    await capture("review");
-    await page.getByRole("button", { name: "Edit collection", exact: true }).click();
-    await expect(page.getByRole("radio", { name: "Store credit", exact: true })).toBeChecked();
-    await page.getByRole("button", { name: "Continue to contact information" }).click();
-    await page.getByRole("button", { name: "Continue to final review" }).click();
+    await expect(page.locator(".collection-filename")).toContainText("sample-collection.csv");
+    mkdirSync("qa/artifacts", { recursive: true });
+    await page.evaluate(() => document.fonts.ready);
+    await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+    await page.screenshot({ path: `qa/artifacts/collection-selected-${width}.png`, fullPage: true });
+    await page.getByRole("button", { name: /Continue to contact/ }).click();
+    await page.getByLabel("First name").fill("Demo");
+    await page.getByLabel("Last name").fill("Seller");
+    await page.getByRole("button", { name: /Continue to final/ }).click();
+    await expect(page.locator("#email-error")).toContainText("phone number");
+    await page.getByLabel("Email address").fill("demo@example.com");
+    await page.getByLabel("Compensation preference").selectOption("Store credit");
+    await page.getByRole("button", { name: /Continue to final/ }).click();
+    await expect(page.locator(".seller-review")).toContainText("Store credit");
+    await expect(page.locator(".seller-review")).toContainText("sample-collection.csv");
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    expect((await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze()).violations).toEqual([]);
+    await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+    await page.screenshot({ path: `qa/artifacts/collection-review-${width}.png`, fullPage: true });
     await page.getByRole("button", { name: "Finish local preview" }).click();
-    await expect(page.getByRole("status")).toContainText("Nothing was submitted");
+    await expect(page.locator(".seller-complete")).toContainText("Nothing was submitted");
     await page.getByRole("button", { name: "Start another preview" }).click();
     await expect(page.getByRole("button", { name: "Remove CSV" })).toHaveCount(0);
     await input.setInputFiles(fixture);
-    await page.getByRole("button", { name: "Clear local collection draft" }).click();
-    await expect(input).toHaveValue("");
-    await input.setInputFiles(fixture); await page.reload();
+    await page.reload();
     await expect(input).toHaveValue("");
     expect(sent).toEqual([]);
     expect(await page.evaluate(() => [localStorage.length, sessionStorage.length])).toEqual([0, 0]);

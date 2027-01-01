@@ -13,7 +13,6 @@ import {
   type Errors,
 } from "@/lib/seller/validation";
 import { ErrorSummary, Field, fieldA11y } from "./form-field";
-import { PhotoSlot } from "./photo-slot";
 
 export function CardEditor({
   draft,
@@ -38,7 +37,7 @@ export function CardEditor({
     });
   }
   function textField(
-    id: "name" | "setName" | "cardNumber" | "language" | "releaseYear",
+    id: "game" | "name" | "setName" | "cardNumber" | "language" | "releaseYear",
     label: string,
     hint?: string,
   ) {
@@ -48,7 +47,7 @@ export function CardEditor({
           {...fieldA11y(id, errors, !!hint)}
           value={draft[id]}
           maxLength={sellerLimits.text}
-          required={id !== "releaseYear"}
+          required={id === "name"}
           inputMode={id === "releaseYear" ? "numeric" : undefined}
           autoComplete="off"
           onChange={(event) => update(id, event.target.value)}
@@ -79,16 +78,17 @@ export function CardEditor({
             {draft.type === "raw" ? "Raw card details" : "Graded card details"}
           </h3>
         </div>
-        <span className="stock-note">Required unless marked optional</span>
+        <span className="stock-note">Add the details you know</span>
       </div>
       <ErrorSummary errors={errors} />
       <div className="seller-fields">
         {textField("name", "Card name")}
-        {textField("setName", "Set name")}
+        {textField("game", "Game (optional)")}
+        {textField("setName", "Set name (optional)")}
         {textField(
           "cardNumber",
-          "Card number",
-          "Use the printed card number, such as 001/100. No database lookup is performed.",
+          "Card number (optional)",
+          "Use the printed card number, such as 001/100.",
         )}
         {textField(
           "releaseYear",
@@ -97,15 +97,15 @@ export function CardEditor({
         )}
         {textField(
           "language",
-          "Language",
+          "Language (optional)",
           "For example, English or Japanese. Other languages can be entered.",
         )}
         {draft.type === "raw" ? (
           <>
             <Field
               id="condition"
-              label="Condition (provisional)"
-              hint="Interface examples only. These are not Holo Market's confirmed buying standards."
+              label="Condition"
+              hint="Choose Not sure if you’re unsure."
               error={errors.condition}
             >
               <select
@@ -136,7 +136,7 @@ export function CardEditor({
             <Field
               id="quantity"
               label="Quantity"
-              hint={`Whole numbers from 1 to ${sellerLimits.quantity} for this preview. Not a confirmed buying limit.`}
+              hint={`Whole numbers from 1 to ${sellerLimits.quantity}.`}
               error={errors.quantity}
             >
               <input
@@ -156,7 +156,7 @@ export function CardEditor({
             <Field
               id="company"
               label="Grading company"
-              hint="Proposed options only; acceptance by Holo Market is not confirmed."
+              hint="Choose Other to enter a different company."
               error={errors.company}
             >
               <select
@@ -204,13 +204,12 @@ export function CardEditor({
             </Field>
             <Field
               id="certification"
-              label="Certification number"
-              hint="Use a fictional value. Numbers are not verified; formats vary by company."
+              label="Certification number (optional)"
+              hint="Use the number on the label, if available."
               error={errors.certification}
             >
               <input
                 {...fieldA11y("certification", errors, true)}
-                required
                 value={draft.certification}
                 maxLength={120}
                 autoComplete="off"
@@ -240,29 +239,6 @@ export function CardEditor({
           />
         </Field>
       </div>
-      <fieldset className="seller-photos">
-        <legend>Photos (optional)</legend>
-        <p className="stock-note">
-          Images stay in temporary page memory. Nothing is uploaded or saved to
-          browser storage.
-        </p>
-        <div className="photo-grid">
-          {(["front", "back"] as const).map((side) => (
-            <PhotoSlot
-              key={side}
-              side={side}
-              cardType={draft.type}
-              file={draft.photos[side]}
-              onChange={(file) =>
-                onChange({
-                  ...draft,
-                  photos: { ...draft.photos, [side]: file },
-                })
-              }
-            />
-          ))}
-        </div>
-      </fieldset>
       <div className="seller-actions">
         <button type="submit" className="button button-primary">
           {editing ? "Save changes" : "Save card"}

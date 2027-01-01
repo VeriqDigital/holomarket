@@ -1,5 +1,9 @@
 # SEO Plan — Holo Market
 
+## Milestone 6 seller routes
+
+The seller landing, collection CSV and manual card pages have distinct titles and descriptions. All retain preview indexing protections. Seller details travel in the POST body only. The API returns uncached JSON and inherits the site-wide robots header.
+
 ## Milestone 5 catalog state — December 29, 2026
 
 Shop, search and category routes share complete catalog filtering with URL-preserved selections and opaque previous/next cursors. Filter edits/removal reset pagination; invalid/stale cursors retain a first-page recovery link. Counts describe the complete matching loaded snapshot. Product canonical routes and launch noindex/nofollow remain unchanged; no production canonical, sitemap or structured data added. Results-level loading preserves existing invalid-route 404 responses. See MILESTONE_5_REVIEW.md for current architecture; Milestone 4's current-page filter limitations below are historical.

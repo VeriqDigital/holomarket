@@ -1,5 +1,4 @@
 import { cardQuantity, type SubmissionCard } from "@/lib/seller/model";
-import { LocalPhoto } from "./photo-slot";
 
 export function CardSummary({
   card,
@@ -13,13 +12,14 @@ export function CardSummary({
   onRemove: () => void;
 }) {
   const details = [
+    ["Game", card.game],
     ["Set", card.setName],
     ["Card number", card.cardNumber],
     ["Language", card.language],
     ...(card.releaseYear ? [["Release year", card.releaseYear]] : []),
     ...(card.type === "raw"
       ? [
-          ["Condition (provisional)", card.condition],
+          ["Condition", card.condition],
           ...(card.finish ? [["Finish / variant", card.finish]] : []),
         ]
       : [
@@ -31,7 +31,7 @@ export function CardSummary({
           ["Certification (unverified)", card.certification],
         ]),
     ["Quantity", String(cardQuantity(card))],
-  ];
+  ].filter(([, value]) => value);
   return (
     <article
       className="seller-card-summary"
@@ -76,27 +76,6 @@ export function CardSummary({
         <p className="seller-notes">
           <strong>Card notes:</strong> {card.notes}
         </p>
-      )}
-      {card.photos.front || card.photos.back ? (
-        <div className="summary-photos">
-          {(["front", "back"] as const).map(
-            (side) =>
-              card.photos[side] && (
-                <div key={side}>
-                  <LocalPhoto
-                    file={card.photos[side]}
-                    description={`${side === "front" ? "Front" : "Back"} of ${card.name}, temporary local preview`}
-                  />
-                  <p className="stock-note">
-                    {side === "front" ? "Front" : "Back"} · Temporary local
-                    preview
-                  </p>
-                </div>
-              ),
-          )}
-        </div>
-      ) : (
-        <p className="stock-note">No photos selected (optional).</p>
       )}
     </article>
   );
