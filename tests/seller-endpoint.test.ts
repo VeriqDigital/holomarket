@@ -6,7 +6,7 @@ import { validateCsv } from "../src/lib/seller/csv.ts";
 import { createSellerEndpoint } from "../src/lib/seller/endpoint.ts";
 import type { merchantMessage } from "../src/lib/seller/delivery.ts";
 import { newCardDraft, emptyContact } from "../src/lib/seller/model.ts";
-import { maxBodyBytes, parseSubmission } from "../src/lib/seller/request.ts";
+import { decodeRequest, maxBodyBytes, parseSubmission } from "../src/lib/seller/request.ts";
 
 const env = {
   SELLER_ENABLED: "true", SELLER_FROM: "sender@example.test", SELLER_TO: "merchant@example.test",
@@ -18,7 +18,8 @@ const settings = sellerSettings(env)!;
 const contact = { ...emptyContact, firstName: "Demo", lastName: "Seller", email: "demo@example.test" };
 const raw = { ...newCardDraft("raw", "test-1"), name: "Fern", quantity: 2, game: "Sample game" };
 const graded = { ...newCardDraft("graded", "test-2"), name: "Grove", company: "PSA", grade: "9" };
-const common = { contact, website: "", token: "synthetic", compensation: "Cash" };
+const submittedAt = new Date().toISOString();
+const common = { contact, website: "", token: "synthetic", compensation: "Cash", submittedAt };
 const manual = { ...common, type: "manual", cards: [raw, graded] };
 const encode = (text: string) => Buffer.from(text).toString("base64");
 const csv = { ...common, type: "csv", file: { name: "test.csv", content: encode("Name,Count\nFern,2") } };
@@ -43,8 +44,15 @@ test("missing or unsafe configuration fails closed", async () => {
     { SELLER_FROM: "sender@example.test\nBcc:bad@example.test" }, { SELLER_TO: "a@b.com,c@d.com" }]) {
     assert.equal(sellerSettings({ ...env, ...bad }), null);
   }
-  const endpoint = createSellerEndpoint(async () => { throw new Error("Unexpected fetch"); });
-  assert.equal((await endpoint(request(manual), null)).status, 503);
+  let calls = 0;
+  const endpoint = createSellerEndpoint(async () => { calls++; throw new Error("Unexpected fetch"); });
+  for (const data of [manual, csv]) {
+    const response = await endpoint(request(data), sellerSettings({ ...env, SELLER_ENABLED: "false" }));
+    assert.equal(response.status, 503);
+    assert.equal(response.headers.get("cache-control"), "no-store");
+    assert.doesNotMatch(await response.text(), /Fern|demo@example|synthetic/);
+  }
+  assert.equal(calls, 0);
 });
 
 test("CSV accepts Unicode, BOMs, quoted commas, escaped quotes and multiline values", () => {
@@ -71,8 +79,22 @@ test("CSV rejects binary and executable signatures, invalid encoding, malformed 
   assert.throws(() => validateCsv("sample.csv", Buffer.alloc(collectionLimits.fileBytes + 1).toString("base64")), /3 MiB/);
 });
 
+test("single-name lists, MZ product codes and literal negative prices keep their exact cell text", () => {
+  for (const [sample, expected] of [
+    ['Name\n"Fern, Leaf"\nGrove', '"Name"\r\n"Fern, Leaf"\r\n"Grove"'],
+    ["MZ-001,-0.50\rMZ123,-12", '"MZ-001","-0.50"\r\n"MZ123","-12"'],
+    ["Card,Delta,Note\nFern,-001.20,", '"Card","Delta","Note"\r\n"Fern","-001.20",""'],
+  ]) {
+    assert.equal(validateCsv("sample.csv", encode(sample)).toString(), "\uFEFF" + expected + "\r\n");
+  }
+  for (const bad of ["one", "A;B\nC;D", "A\tB\nC\tD", "\u200b,\u200b", '""\n""', "MZ\nFern"]) {
+    assert.throws(() => validateCsv("sample.csv", encode(bad)));
+  }
+});
+
 test("unsafe spreadsheet cells are rejected before forwarding, including hidden prefixes", () => {
-  for (const value of ["=SUM(2)", " +1", "-2", "@test", "\ttext", "\u200b=1", "＝1", "\r=1", "foo\n =1", 'a",=2,"b']) {
+  for (const value of ["=SUM(2)", " +1", "-2+3", "-1.5*2", "-2\n", " -2", "－2", "-2e5", "@test",
+    "\ttext", "\u200b=1", "＝1", "\r=1", "foo\n =1", "foo;=1", "foo\t@x", 'a",=2,"b']) {
     const cell = '"' + value.replaceAll('"', '""') + '"';
     if (value.startsWith('a"')) {
       assert.ok(validateCsv("sample.csv", encode("a,b\n" + cell + ",2")));
@@ -83,7 +105,10 @@ test("unsafe spreadsheet cells are rejected before forwarding, including hidden 
 test("reject unknown keys, multiple files, missing contact, spam, bad card counts and forged fields", () => {
   for (const invalid of [
     null, [], {}, { ...manual, to: "other@example.test" }, { ...manual, website: "spam" },
-    { ...manual, token: "" }, { ...manual, token: "x".repeat(2049) },
+    { ...manual, token: "" }, { ...manual, token: "x".repeat(2049) }, { ...manual, token: "abc\n" },
+    { ...manual, submittedAt: "" }, { ...manual, submittedAt: "0000-01-01T00:00:00.000Z" },
+    { ...manual, submittedAt: "9999-01-01T00:00:00.000Z" }, { ...manual, submittedAt: "2026-02-30T00:00:00.000Z" },
+    { ...manual, contact: { ...contact, firstName: "\u200b" } },
     { ...manual, contact: emptyContact }, { ...manual, contact: { ...contact, email: "" } },
     { ...manual, contact: { ...contact, email: "demo@example.test\r\nBcc: other@example.test" } },
     { ...manual, contact: { ...contact, notes: "a".repeat(1501) } },
@@ -111,7 +136,7 @@ test("synthetic provider receives fixed headers, escaped manual details and a va
     assert.ok(options?.signal);
     messages.push(JSON.parse(String(options?.body)));
     return Response.json({ id: "synthetic-id" });
-  }, undefined, () => Date.UTC(2027, 0, 1));
+  });
   const details = { ...manual, contact: { ...contact, notes: '<img src=x onerror="x"> & test' } };
   const result = await endpoint(request(details), settings);
   assert.equal(result.status, 200);
@@ -124,7 +149,7 @@ test("synthetic provider receives fixed headers, escaped manual details and a va
   assert.equal(first.from, settings.from);
   assert.deepEqual(first.to, [settings.to]);
   assert.equal(first.reply_to, contact.email);
-  assert.match(first.text, /2027-01-01T00:00:00.000Z/);
+  assert.ok(first.text.includes("Submitted (device time, UTC): " + submittedAt));
   assert.ok(first.text.includes(reference));
   assert.match(first.text, /Fern \(raw\) × 2/);
   assert.match(first.text, /Grove \(graded\) × 1/);
@@ -160,13 +185,53 @@ test("Turnstile rejects wrong action, hostname, expired and reused tokens", asyn
   }
 });
 
+test("reject duplicate fields and excessive JSON structure before verification", async () => {
+  let calls = 0;
+  const endpoint = createSellerEndpoint(async () => { calls++; return Response.json(challenge); });
+  const duplicate = JSON.stringify(csv).replace('"file":', '"file":{},"file":');
+  const duplicateContact = JSON.stringify(manual).replace('"email":', '"email":"hidden@example.test","email":');
+  for (const body of [duplicate, duplicateContact, "[".repeat(100000) + "]".repeat(100000),
+    "[" + "0,".repeat(100000) + "0]", '{"private-data":', '{"__proto__":{"test":1}}']) {
+    const response = await endpoint(request(body, { "x-seller-client-ip": "192.0.2." + (body.length % 250 + 1) }), settings);
+    assert.equal(response.status, 400);
+    assert.doesNotMatch(await response.text(), /private-data|hidden@example/);
+  }
+  assert.equal(calls, 0);
+  const fifty = { ...manual, cards: Array.from({ length: 50 }, (_, index) => ({
+    ...graded, id: String(index), notes: 'quoted " \\ , : { } [ ]'.repeat(20),
+  })) };
+  assert.deepEqual(decodeRequest(JSON.stringify(fifty)), fifty);
+  assert.equal(parseSubmission(fifty).submission.type, "manual");
+});
+
+test("cell count limits dense inputs before expanding an attachment", () => {
+  const row = ",".repeat(511) + "x\n";
+  assert.throws(() => validateCsv("dense.csv", encode(row.repeat(977))), /500,000 cells/);
+});
+
+test("a fragmented request is decoded correctly and a provider exception cannot leak details", async () => {
+  const bytes = new TextEncoder().encode(JSON.stringify(manual));
+  let offset = 0;
+  const stream = new ReadableStream<Uint8Array>({
+    pull(controller) {
+      if (offset === bytes.length) controller.close();
+      else controller.enqueue(bytes.subarray(offset, ++offset));
+    },
+  });
+  const incoming = new Request(request(manual), { body: stream, duplex: "half" } as RequestInit);
+  const endpoint = createSellerEndpoint(verify, async () => { throw new Error("sensitive provider response"); });
+  const response = await endpoint(incoming, settings);
+  assert.equal(response.status, 503);
+  assert.doesNotMatch(await response.text(), /sensitive|Fern|demo@example/);
+});
+
 test("rate limit is per trusted client and resets after a minute", async () => {
-  let time = 0;
+  let time = Date.parse(submittedAt);
   const endpoint = createSellerEndpoint(verify, async () => true, () => time);
   for (let i = 0; i < 5; i++) assert.equal((await endpoint(request(manual), settings)).status, 200);
   assert.equal((await endpoint(request(manual), settings)).status, 429);
   assert.equal((await endpoint(request(manual, { "x-seller-client-ip": "192.0.2.2" }), settings)).status, 200);
-  time = 60000;
+  time += 60000;
   assert.equal((await endpoint(request(manual), settings)).status, 200);
 });
 
@@ -205,4 +270,59 @@ test("provider error, missing ID and timeout never produce success and retries r
   }
   assert.equal((await endpoint(request({ ...manual, token: "fresh" }), settings)).status, 200);
   assert.equal(new Set(attempts).size, 1);
+});
+
+test("separate instances retry byte-identical manual and CSV messages after an accepted send times out", async () => {
+  const accepted = new Map<string, string>();
+  let attempts = 0;
+  const provider: typeof fetch = async (url, options) => {
+    if (url === "https://challenges.cloudflare.com/turnstile/v0/siteverify") return Response.json(challenge);
+    attempts++;
+    const key = new Headers(options?.headers).get("idempotency-key")!;
+    const body = String(options?.body);
+    if (accepted.has(key)) {
+      if (accepted.get(key) !== body) return Response.json({ name: "invalid_idempotent_request" }, { status: 409 });
+      return Response.json({ id: "original-id" });
+    }
+    accepted.set(key, body);
+    throw new DOMException("response lost after acceptance", "TimeoutError");
+  };
+  const time = Date.parse(submittedAt);
+  const first = createSellerEndpoint(provider, undefined, () => time);
+  const second = createSellerEndpoint(provider, undefined, () => time + 120000);
+  const third = createSellerEndpoint(provider, undefined, () => time + 180000);
+  for (const [input, retry] of [
+    [manual, { ...manual, cards: [{ ...raw, id: "new-ui-id" }, graded] }],
+    [csv, { ...csv, file: { name: "renamed.csv", content: encode("Name,Count\r\nFern,2") } }],
+  ]) {
+    const lost = await first(request(input), settings);
+    assert.equal(lost.status, 503);
+    assert.doesNotMatch(await lost.text(), /reference|response lost/);
+    const replay = await second(request({ ...retry, token: "fresh" }), settings);
+    assert.equal(replay.status, 200);
+    const { reference } = await replay.json();
+    assert.ok([...accepted.values()].some(body => body.includes(reference)));
+    const conflict = await third(request({ ...retry, token: "new", submittedAt: new Date(time + 180000).toISOString() }), settings);
+    assert.equal(conflict.status, 503);
+    assert.doesNotMatch(await conflict.text(), /reference|idempotent/);
+  }
+  assert.equal(attempts, 6);
+  assert.equal(accepted.size, 2);
+});
+
+test("a timeout before acceptance and a concurrent provider conflict never cause a fresh key", async () => {
+  const keys: string[] = [];
+  const provider: typeof fetch = async (url, options) => {
+    if (url === "https://challenges.cloudflare.com/turnstile/v0/siteverify") return Response.json(challenge);
+    keys.push(new Headers(options?.headers).get("idempotency-key")!);
+    if (keys.length === 1) throw new DOMException("network timeout", "TimeoutError");
+    if (keys.length === 2) return Response.json({ name: "concurrent_idempotent_requests" }, { status: 409 });
+    return Response.json({ id: "accepted" });
+  };
+  for (const status of [503, 503, 200]) {
+    const instance = createSellerEndpoint(provider);
+    assert.equal((await instance(request({ ...manual, token: String(keys.length) }), settings)).status, status);
+  }
+  assert.equal(keys.length, 3);
+  assert.equal(new Set(keys).size, 1);
 });

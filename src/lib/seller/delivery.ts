@@ -13,7 +13,7 @@ export function merchantMessage(settings: DeliverySettings, submission: Submissi
   const { contact, compensation, type } = submission;
   const lines = [
     "Holo Market seller submission " + reference,
-    "Received (UTC): " + timestamp,
+    "Submitted (device time, UTC): " + timestamp,
     "Type: " + (type === "csv" ? "Collection CSV attached" : "Manual card list"),
     "",
     "Name: " + contact.firstName + " " + contact.lastName,

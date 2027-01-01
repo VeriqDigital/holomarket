@@ -53,6 +53,7 @@ export function Review({ siteKey, contact, compensation, collection, onComplete,
   const widget = useRef<HTMLDivElement>(null);
   const widgetId = useRef<string | null>(null);
   const sending = useRef(false);
+  const submittedAt = useRef<string | null>(null);
   const website = useRef<HTMLInputElement>(null);
   const checkError = "The security check is unavailable. Reload the page to try again.";
   useEffect(() => {
@@ -78,6 +79,7 @@ export function Review({ siteKey, contact, compensation, collection, onComplete,
     }
     if (sending.current || !token) return;
     sending.current = true;
+    submittedAt.current ??= new Date().toISOString();
     setBusy(true);
     setError("");
     try {
@@ -86,7 +88,7 @@ export function Review({ siteKey, contact, compensation, collection, onComplete,
         : collection;
       const response = await fetch("/api/seller", {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...details, contact, compensation, token, website: website.current?.value ?? "" }),
+        body: JSON.stringify({ ...details, contact, compensation, submittedAt: submittedAt.current, token, website: website.current?.value ?? "" }),
         signal: AbortSignal.timeout(25000), redirect: "error",
       });
       const result = await response.json();

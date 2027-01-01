@@ -3,7 +3,7 @@ import { sellerConditions, sellerGradingCompanies, sellerLimits, type CardDraft,
 export type Errors = Record<string, string>;
 
 function textError(value: string, label: string, required = false, max: number = sellerLimits.text) {
-  if (required && !value.trim()) return "Enter " + label + ".";
+  if (required && !/[^\s\p{Cf}]/u.test(value)) return "Enter " + label + ".";
   if (value.length > max) return "Keep " + label + " to " + max + " characters or fewer.";
   if (/[\x00-\x1f\x7f-\x9f\u202a-\u202e\u2066-\u2069]/u.test(value)) return "Remove control characters from " + label + ".";
 }

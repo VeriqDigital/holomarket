@@ -66,7 +66,7 @@ export function CollectionWorkflow({ siteKey }: { siteKey: string | null }) {
         select(event.dataTransfer.files);
       }}>
         <label htmlFor="collection-csv">Collection CSV</label>
-        <p id="csv-guidance">Choose or drop one .csv file up to 3 MiB. Use at least two comma-separated columns and export values only, without formulas.</p>
+        <p id="csv-guidance">Choose or drop one .csv file up to 3 MiB. Use comma-separated columns or a single list of card names. Export values only, without formulas.</p>
         <div className="csv-picker">
           <input ref={input} id="collection-csv" type="file" accept=".csv" aria-invalid={!!fileError}
             aria-describedby="csv-guidance csv-error" onChange={event => select(event.target.files)} />

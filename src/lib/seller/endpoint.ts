@@ -2,7 +2,8 @@ import { createHmac, timingSafeEqual } from "node:crypto";
 import { isIP } from "node:net";
 import type { SellerSettings } from "./config.ts";
 import { resendDelivery, type Delivery } from "./delivery.ts";
-import { invalidRequest, maxBodyBytes, parseSubmission, type Submission } from "./request.ts";
+import { decodeRequest, maxBodyBytes, parseSubmission, type Submission } from "./request.ts";
+import { invalidRequest, SubmissionError } from "./errors.ts";
 
 const unavailable = "Online submissions are currently unavailable. Your draft is still here.";
 const retry = "We couldn’t confirm delivery. Keep your draft and try again shortly.";
@@ -26,7 +27,8 @@ function trustedClient(request: Request, settings: SellerSettings) {
 async function readBody(request: Request) {
   const reader = request.body?.getReader();
   if (!reader) throw new Error(invalidRequest);
-  const chunks: Uint8Array[] = [];
+  // Coalesce tiny chunks so a fragmented request cannot retain millions of views.
+  let buffer = Buffer.allocUnsafe(16384);
   let size = 0;
   const timeout = AbortSignal.timeout(10000);
   const cancel = () => { void reader.cancel().catch(() => {}); };
@@ -41,11 +43,14 @@ async function readBody(request: Request) {
         cancel();
         return null;
       }
-      chunks.push(value);
+      if (size > buffer.length) {
+        const next = Buffer.allocUnsafe(Math.min(maxBodyBytes, Math.max(size, buffer.length * 2)));
+        buffer.copy(next, 0, 0, size - value.length);
+        buffer = next;
+      }
+      buffer.set(value, size - value.length);
     }
-    const value = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(Buffer.concat(chunks, size)));
-    if (value === null) throw new Error(invalidRequest);
-    return value;
+    return decodeRequest(new TextDecoder("utf-8", { fatal: true }).decode(buffer.subarray(0, size)));
   } finally {
     timeout.removeEventListener("abort", cancel);
     reader.releaseLock();
@@ -74,10 +79,10 @@ function digest(secret: string, submission: Submission) {
 }
 
 // The gateway enforces the distributed limit. These bounded process-local maps
-// reduce repeat work and retain only keyed digests, counters and timestamps.
+// reduce repeat work and retain only keyed digests, counters and expiry times.
 export function createSellerEndpoint(send: typeof fetch = fetch, delivery?: Delivery, now = Date.now) {
   const attempts = new Map<string, { expires: number; count: number }>();
-  const receipts = new Map<string, { expires: number; timestamp: string; pending: boolean; accepted: boolean }>();
+  const receipts = new Map<string, { expires: number; pending: boolean; accepted: boolean }>();
   let active = 0;
 
   return async (request: Request, settings: SellerSettings | null): Promise<Response> => {
@@ -109,16 +114,16 @@ export function createSellerEndpoint(send: typeof fetch = fetch, delivery?: Deli
       if (body === null) return reply(413, tooLarge);
       let parsed;
       try {
-        parsed = parseSubmission(body);
+        parsed = parseSubmission(body, time);
       } catch (error) {
-        return reply(400, error instanceof Error ? error.message : invalidRequest);
+        return reply(400, error instanceof SubmissionError ? error.message : invalidRequest);
       }
       if (!await verified(settings, parsed.token, client, send)) return reply(403, "Complete the security check again.");
       const key = digest(settings.digestKey, parsed.submission);
       const reference = "HM-" + key.slice(0, 16).toUpperCase();
       for (const [id, item] of receipts) if (item.expires <= time && !item.pending) receipts.delete(id);
       const receipt = receipts.get(key) ?? {
-        expires: time + 86400000, timestamp: new Date(time).toISOString(), pending: false, accepted: false,
+        expires: time + 86400000, pending: false, accepted: false,
       };
       if (receipt.pending) return reply(409, "Your submission is being processed. Wait before trying again.");
       if (!receipt.accepted) {
@@ -127,9 +132,10 @@ export function createSellerEndpoint(send: typeof fetch = fetch, delivery?: Deli
         receipt.pending = true;
         try {
           const deliver = delivery ?? resendDelivery(settings, send);
-          receipt.accepted = await deliver(parsed.submission, reference, receipt.timestamp, key);
+          receipt.accepted = await deliver(parsed.submission, reference, parsed.submittedAt, key);
         } finally {
           receipt.pending = false;
+          if (!receipt.accepted) receipts.delete(key);
         }
       }
       if (!receipt.accepted) return reply(503, retry);
