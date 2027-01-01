@@ -1,9 +1,10 @@
-import { createHmac, timingSafeEqual } from "node:crypto";
+import { createHmac } from "node:crypto";
 import { isIP } from "node:net";
 import type { SellerSettings } from "./config.ts";
 import { resendDelivery, type Delivery } from "./delivery.ts";
 import { decodeRequest, maxBodyBytes, parseSubmission, type Submission } from "./request.ts";
 import { invalidRequest, SubmissionError } from "./errors.ts";
+import { reserveAttempt, reserveDelivery } from "./rate-limit.ts";
 
 const unavailable = "Online submissions are currently unavailable. Your draft is still here.";
 const retry = "We couldn’t confirm delivery. Keep your draft and try again shortly.";
@@ -16,11 +17,11 @@ function reply(status: number, error: string) {
 
 function trustedClient(request: Request, settings: SellerSettings) {
   const headers = request.headers;
-  const gateway = headers.get("x-seller-gateway") ?? "";
-  const ip = headers.get("x-seller-client-ip") ?? "";
+  // sellerSettings only enables this route on direct production Vercel.
+  // Never fall back to a caller-provided forwarding chain.
+  const ip = headers.get("x-vercel-forwarded-for") ?? "";
   if (headers.get("origin") !== settings.origin || headers.get("sec-fetch-site") !== "same-origin" ||
-      gateway.length !== settings.gatewayKey.length || !/^[a-f0-9]+$/.test(gateway) ||
-      !timingSafeEqual(Buffer.from(gateway), Buffer.from(settings.gatewayKey)) || !isIP(ip)) return null;
+      headers.get("host") !== new URL(settings.origin).host || !isIP(ip)) return null;
   return ip;
 }
 
@@ -78,7 +79,7 @@ function digest(secret: string, submission: Submission) {
   return hash.digest("hex");
 }
 
-// The gateway enforces the distributed limit. These bounded process-local maps
+// Redis enforces the distributed limit. These bounded process-local maps
 // reduce repeat work and retain only keyed digests, counters and expiry times.
 export function createSellerEndpoint(send: typeof fetch = fetch, delivery?: Delivery, now = Date.now) {
   const attempts = new Map<string, { expires: number; count: number }>();
@@ -105,6 +106,7 @@ export function createSellerEndpoint(send: typeof fetch = fetch, delivery?: Deli
 
     active++;
     try {
+      if (!await reserveAttempt(settings, send, ipKey)) return reply(429, limited);
       let body;
       try {
         body = await readBody(request);
@@ -131,6 +133,9 @@ export function createSellerEndpoint(send: typeof fetch = fetch, delivery?: Deli
         receipts.set(key, receipt);
         receipt.pending = true;
         try {
+          if (!await reserveDelivery(settings, send, now())) {
+            return reply(503, "Today’s submission limit has been reached. Please try again tomorrow.");
+          }
           const deliver = delivery ?? resendDelivery(settings, send);
           receipt.accepted = await deliver(parsed.submission, reference, parsed.submittedAt, key);
         } finally {

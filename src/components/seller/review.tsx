@@ -89,7 +89,7 @@ export function Review({ siteKey, contact, compensation, collection, onComplete,
       const response = await fetch("/api/seller", {
         method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ ...details, contact, compensation, submittedAt: submittedAt.current, token, website: website.current?.value ?? "" }),
-        signal: AbortSignal.timeout(25000), redirect: "error",
+        signal: AbortSignal.timeout(30000), redirect: "error",
       });
       const result = await response.json();
       if (response.ok && typeof result.reference === "string" && /^HM-[A-F0-9]{16}$/.test(result.reference)) {

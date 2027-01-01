@@ -11,7 +11,9 @@ import { decodeRequest, maxBodyBytes, parseSubmission } from "../src/lib/seller/
 const env = {
   SELLER_ENABLED: "true", SELLER_FROM: "sender@example.test", SELLER_TO: "merchant@example.test",
   RESEND_API_KEY: "re_test", SELLER_ORIGIN: "https://shop.example.test",
-  SELLER_GATEWAY_KEY: "a".repeat(64), SELLER_DIGEST_KEY: "b".repeat(64),
+  VERCEL: "1", VERCEL_ENV: "production", SELLER_ZERO_COST_CONFIRMED: "true",
+  UPSTASH_REDIS_REST_URL: "https://example.upstash.io", UPSTASH_REDIS_REST_TOKEN: "synthetic_redis_token",
+  SELLER_DIGEST_KEY: "b".repeat(64),
   TURNSTILE_SITE_KEY: "synthetic_site", TURNSTILE_SECRET_KEY: "synthetic_secret",
 };
 const settings = sellerSettings(env)!;
@@ -29,18 +31,24 @@ function request(data: unknown, headers: Record<string, string> = {}) {
     method: "POST",
     headers: {
       "content-type": "application/json", origin: settings.origin, "sec-fetch-site": "same-origin",
-      "x-seller-gateway": settings.gatewayKey, "x-seller-client-ip": "192.0.2.1", ...headers,
+      host: "shop.example.test", "x-vercel-forwarded-for": "192.0.2.1", ...headers,
     },
     body: typeof data === "string" ? data : JSON.stringify(data),
   });
 }
 const challenge = { success: true, hostname: "shop.example.test", action: "seller_submit" };
-const verify: typeof fetch = async () => Response.json(challenge);
+function withRedis(provider: typeof fetch, redis: typeof fetch = async () => Response.json({ result: 1 })): typeof fetch {
+  return (url, options) => url === settings.redisUrl ? redis(url, options) : provider(url, options);
+}
+const verify = withRedis(async () => Response.json(challenge));
 
 test("missing or unsafe configuration fails closed", async () => {
   assert.ok(settings);
   for (const key of Object.keys(env)) assert.equal(sellerSettings({ ...env, [key]: "" }), null);
-  for (const bad of [{ SELLER_ENABLED: "false" }, { SELLER_ORIGIN: "http://localhost" },
+  for (const bad of [{ SELLER_ENABLED: "false" }, { SELLER_ZERO_COST_CONFIRMED: "false" },
+    { VERCEL_ENV: "preview" }, { VERCEL: "0" }, { SELLER_ORIGIN: "http://localhost" },
+    { UPSTASH_REDIS_REST_URL: "https://example.upstash.io.evil.test" },
+    { UPSTASH_REDIS_REST_URL: "http://example.upstash.io" }, { UPSTASH_REDIS_REST_TOKEN: "bad\nheader" },
     { SELLER_FROM: "sender@example.test\nBcc:bad@example.test" }, { SELLER_TO: "a@b.com,c@d.com" }]) {
     assert.equal(sellerSettings({ ...env, ...bad }), null);
   }
@@ -124,7 +132,7 @@ test("reject unknown keys, multiple files, missing contact, spam, bad card count
 
 test("synthetic provider receives fixed headers, escaped manual details and a validated attachment", async () => {
   const messages: ReturnType<typeof merchantMessage>[] = [];
-  const endpoint = createSellerEndpoint(async (url, options) => {
+  const endpoint = createSellerEndpoint(withRedis(async (url, options) => {
     if (url === "https://challenges.cloudflare.com/turnstile/v0/siteverify") {
       assert.equal((options?.body as URLSearchParams).get("remoteip"), "192.0.2.1");
       return Response.json(challenge);
@@ -136,7 +144,7 @@ test("synthetic provider receives fixed headers, escaped manual details and a va
     assert.ok(options?.signal);
     messages.push(JSON.parse(String(options?.body)));
     return Response.json({ id: "synthetic-id" });
-  });
+  }));
   const details = { ...manual, contact: { ...contact, notes: '<img src=x onerror="x"> & test' } };
   const result = await endpoint(request(details), settings);
   assert.equal(result.status, 200);
@@ -162,10 +170,12 @@ test("synthetic provider receives fixed headers, escaped manual details and a va
   assert.equal(Buffer.from(second.attachments[0].content, "base64").toString(), '\uFEFF"Name","Count"\r\n"Fern","2"\r\n');
 });
 
-test("reject spoofed origins, untrusted gateway headers, bad content types, oversized streams and malformed JSON", async () => {
+test("reject spoofed origins, untrusted IP headers, bad content types, oversized streams and malformed JSON", async () => {
   const endpoint = createSellerEndpoint(verify, async () => assert.fail("Unexpected delivery"));
   const untrusted: Record<string, string>[] = [{ origin: "https://bad.example.test" }, { "sec-fetch-site": "cross-site" },
-    { "x-seller-gateway": "c".repeat(64) }, { "x-seller-client-ip": "bad" }];
+    { host: "preview.example.test" }, { "x-vercel-forwarded-for": "bad" },
+    { "x-vercel-forwarded-for": "192.0.2.1, 192.0.2.2" },
+    { "x-vercel-forwarded-for": "", "x-forwarded-for": "192.0.2.1", "x-real-ip": "192.0.2.1" }];
   for (const headers of untrusted) {
     assert.equal((await endpoint(request(manual, headers), settings)).status, 403);
   }
@@ -180,19 +190,19 @@ test("reject spoofed origins, untrusted gateway headers, bad content types, over
 test("Turnstile rejects wrong action, hostname, expired and reused tokens", async () => {
   for (const result of [{ ...challenge, action: "other" }, { ...challenge, hostname: "other.test" },
     { success: false, "error-codes": ["timeout-or-duplicate"] }]) {
-    const endpoint = createSellerEndpoint(async () => Response.json(result), async () => assert.fail("Unexpected delivery"));
+    const endpoint = createSellerEndpoint(withRedis(async () => Response.json(result)), async () => assert.fail("Unexpected delivery"));
     assert.equal((await endpoint(request(manual), settings)).status, 403);
   }
 });
 
 test("reject duplicate fields and excessive JSON structure before verification", async () => {
   let calls = 0;
-  const endpoint = createSellerEndpoint(async () => { calls++; return Response.json(challenge); });
+  const endpoint = createSellerEndpoint(withRedis(async () => { calls++; return Response.json(challenge); }));
   const duplicate = JSON.stringify(csv).replace('"file":', '"file":{},"file":');
   const duplicateContact = JSON.stringify(manual).replace('"email":', '"email":"hidden@example.test","email":');
   for (const body of [duplicate, duplicateContact, "[".repeat(100000) + "]".repeat(100000),
     "[" + "0,".repeat(100000) + "0]", '{"private-data":', '{"__proto__":{"test":1}}']) {
-    const response = await endpoint(request(body, { "x-seller-client-ip": "192.0.2." + (body.length % 250 + 1) }), settings);
+    const response = await endpoint(request(body, { "x-vercel-forwarded-for": "192.0.2." + (body.length % 250 + 1) }), settings);
     assert.equal(response.status, 400);
     assert.doesNotMatch(await response.text(), /private-data|hidden@example/);
   }
@@ -230,9 +240,100 @@ test("rate limit is per trusted client and resets after a minute", async () => {
   const endpoint = createSellerEndpoint(verify, async () => true, () => time);
   for (let i = 0; i < 5; i++) assert.equal((await endpoint(request(manual), settings)).status, 200);
   assert.equal((await endpoint(request(manual), settings)).status, 429);
-  assert.equal((await endpoint(request(manual, { "x-seller-client-ip": "192.0.2.2" }), settings)).status, 200);
+  assert.equal((await endpoint(request(manual, { "x-vercel-forwarded-for": "192.0.2.2" }), settings)).status, 200);
   time += 60000;
   assert.equal((await endpoint(request(manual), settings)).status, 200);
+});
+
+test("separate instances share IP and aggregate limits and never send customer data to Redis", async () => {
+  const counts = new Map<string, number>();
+  const redis: typeof fetch = async (url, options) => {
+    assert.equal(url, settings.redisUrl);
+    assert.equal(new Headers(options?.headers).get("authorization"), "Bearer " + settings.redisToken);
+    assert.equal(options?.redirect, "error");
+    assert.ok(options?.signal);
+    const body = String(options?.body);
+    assert.doesNotMatch(body, /192\.0\.2\.|Fern|demo@example|synthetic|Grove/);
+    const [command, script, length, ...parameters] = JSON.parse(body);
+    assert.equal(command, "EVAL");
+    assert.match(script, /redis.call\("EXPIRE"/);
+    const keys: string[] = parameters.slice(0, length);
+    const limits: number[] = parameters.slice(length, length * 2);
+    if (length === 2) {
+      assert.match(keys[0], /^seller:ip:[a-f0-9]{64}$/);
+      assert.equal(keys[1], "seller:all");
+      assert.deepEqual(limits, [5, 20]);
+      assert.equal(parameters.at(-1), 60);
+    } else {
+      assert.match(keys[0], /^seller:delivery:\d{4}-\d{2}-\d{2}$/);
+      assert.deepEqual(limits, [80]);
+      assert.equal(parameters.at(-1), 172800);
+    }
+    if (keys.some((key, index) => (counts.get(key) ?? 0) >= limits[index])) return Response.json({ result: 0 });
+    for (const key of keys) counts.set(key, (counts.get(key) ?? 0) + 1);
+    return Response.json({ result: 1 });
+  };
+  let deliveries = 0;
+  const submit = (ip: number) => createSellerEndpoint(withRedis(verify, redis), async () => {
+    deliveries++;
+    return true;
+  })(request(manual, { "x-vercel-forwarded-for": "192.0.2." + ip, "x-forwarded-for": "203.0.113.1" }), settings);
+  const results = await Promise.all(Array.from({ length: 6 }, () => submit(1)));
+  assert.deepEqual(results.map(response => response.status), [200, 200, 200, 200, 200, 429]);
+  for (let ip = 2; ip <= 16; ip++) assert.equal((await submit(ip)).status, 200);
+  assert.equal((await submit(17)).status, 429);
+  assert.equal(deliveries, 20);
+});
+
+test("Redis quota, malformed replies and outages fail closed before verification or email", async () => {
+  for (const failure of [
+    () => Response.json({ error: "ERR max requests limit exceeded" }, { status: 400 }),
+    () => new Response(null, { status: 429 }),
+    () => Response.json({ result: 1, error: "private" }),
+    () => Response.json({ result: "1" }),
+    () => new Response("broken JSON"),
+    () => { throw new DOMException("private timeout", "TimeoutError"); },
+  ]) {
+    for (const stage of [1, 2]) {
+      let calls = 0;
+      let challenges = 0;
+      let deliveries = 0;
+      const provider = withRedis(async () => {
+        challenges++;
+        return Response.json(challenge);
+      }, async () => ++calls === stage ? failure() : Response.json({ result: 1 }));
+      const endpoint = createSellerEndpoint(provider, async () => { deliveries++; return true; });
+      const response = await endpoint(request(manual), settings);
+      assert.equal(response.status, 503);
+      assert.doesNotMatch(await response.text(), /private|reference|quota|Redis/);
+      assert.equal(challenges, stage - 1);
+      assert.equal(deliveries, 0);
+    }
+  }
+});
+
+test("the daily ceiling stops delivery and a Resend quota rejection cannot confirm a submission", async () => {
+  let sends = 0;
+  const provider = withRedis(async url => {
+    if (url === "https://challenges.cloudflare.com/turnstile/v0/siteverify") return Response.json(challenge);
+    sends++;
+    return Response.json({ name: "daily_quota_exceeded" }, { status: 429 });
+  }, async (_, options) => {
+    const [, , size] = JSON.parse(String(options?.body));
+    return Response.json({ result: size === 1 && sends === 0 ? 0 : 1 });
+  });
+  const blocked = await createSellerEndpoint(provider)(request(manual), settings);
+  assert.equal(blocked.status, 503);
+  assert.match(await blocked.text(), /limit/);
+  assert.equal(sends, 0);
+  const exhausted = await createSellerEndpoint(withRedis(async url => {
+    if (url === "https://challenges.cloudflare.com/turnstile/v0/siteverify") return Response.json(challenge);
+    sends++;
+    return Response.json({ name: "monthly_quota_exceeded" }, { status: 429 });
+  }))(request(manual), settings);
+  assert.equal(exhausted.status, 503);
+  assert.doesNotMatch(await exhausted.text(), /reference|monthly_quota_exceeded/);
+  assert.equal(sends, 1);
 });
 
 test("concurrent and repeated attempts deliver once even when UI IDs change", async () => {
@@ -255,14 +356,14 @@ test("concurrent and repeated attempts deliver once even when UI IDs change", as
 
 test("provider error, missing ID and timeout never produce success and retries reuse the original key and timestamp", async () => {
   const attempts: string[] = [];
-  const endpoint = createSellerEndpoint(async (url, options) => {
+  const endpoint = createSellerEndpoint(withRedis(async (url, options) => {
     if (url === "https://challenges.cloudflare.com/turnstile/v0/siteverify") return Response.json(challenge);
     attempts.push(new Headers(options?.headers).get("idempotency-key") + String(options?.body));
     if (attempts.length === 1) return Response.json({ error: "private data" }, { status: 500 });
     if (attempts.length === 2) return Response.json({});
     if (attempts.length === 3) throw new DOMException("private timeout", "TimeoutError");
     return Response.json({ id: "synthetic-id" });
-  });
+  }));
   for (let i = 0; i < 3; i++) {
     const response = await endpoint(request({ ...manual, token: String(i) }), settings);
     assert.equal(response.status, 503);
@@ -288,9 +389,9 @@ test("separate instances retry byte-identical manual and CSV messages after an a
     throw new DOMException("response lost after acceptance", "TimeoutError");
   };
   const time = Date.parse(submittedAt);
-  const first = createSellerEndpoint(provider, undefined, () => time);
-  const second = createSellerEndpoint(provider, undefined, () => time + 120000);
-  const third = createSellerEndpoint(provider, undefined, () => time + 180000);
+  const first = createSellerEndpoint(withRedis(provider), undefined, () => time);
+  const second = createSellerEndpoint(withRedis(provider), undefined, () => time + 120000);
+  const third = createSellerEndpoint(withRedis(provider), undefined, () => time + 180000);
   for (const [input, retry] of [
     [manual, { ...manual, cards: [{ ...raw, id: "new-ui-id" }, graded] }],
     [csv, { ...csv, file: { name: "renamed.csv", content: encode("Name,Count\r\nFern,2") } }],
@@ -320,7 +421,7 @@ test("a timeout before acceptance and a concurrent provider conflict never cause
     return Response.json({ id: "accepted" });
   };
   for (const status of [503, 503, 200]) {
-    const instance = createSellerEndpoint(provider);
+    const instance = createSellerEndpoint(withRedis(provider));
     assert.equal((await instance(request({ ...manual, token: String(keys.length) }), settings)).status, status);
   }
   assert.equal(keys.length, 3);

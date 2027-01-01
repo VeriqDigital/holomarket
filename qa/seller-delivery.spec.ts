@@ -20,7 +20,7 @@ test.beforeEach(async ({ page }) => {
   await page.route("**/api/seller", async route => {
     const response = await route.fetch({ headers: {
       ...route.request().headers(), origin: "https://seller.example.test", "sec-fetch-site": "same-origin",
-      "x-seller-client-ip": "192.0.2.1", "x-seller-gateway": "a".repeat(64),
+      host: "seller.example.test", "x-vercel-forwarded-for": "192.0.2.1",
     } });
     await route.fulfill({ response });
   });
@@ -40,7 +40,8 @@ test("only the public site key reaches seller pages and browser assets", async (
   }
   const publicData = (await Promise.all(responses)).join("\n");
   for (const secret of ["re_synthetic_qa", "synthetic_secret", "sender@example.test", "merchant@example.test",
-    "a".repeat(64), "b".repeat(64), "RESEND_API_KEY", "SELLER_GATEWAY_KEY", "SELLER_DIGEST_KEY", "TURNSTILE_SECRET_KEY"]) {
+    "synthetic_redis_token", "synthetic-qa.upstash.io", "b".repeat(64), "RESEND_API_KEY",
+    "UPSTASH_REDIS_REST_TOKEN", "UPSTASH_REDIS_REST_URL", "SELLER_DIGEST_KEY", "TURNSTILE_SECRET_KEY"]) {
     expect(publicData.includes(secret)).toBe(false);
   }
 });

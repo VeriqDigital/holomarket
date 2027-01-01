@@ -5,6 +5,12 @@ if (process.env.QA_SELLER_FIXTURES !== "1" || process.env.RESEND_API_KEY !== "re
 const used = new Set();
 const attempts = new Set();
 globalThis.fetch = async (url, options) => {
+  if (url === "https://synthetic-qa.upstash.io") {
+    const [command, , count, key] = JSON.parse(options.body);
+    if (options.headers.Authorization !== "Bearer synthetic_redis_token" || command !== "EVAL" ||
+        ![1, 2].includes(count) || !key.startsWith("seller:")) throw new Error("Expected synthetic Redis reservation.");
+    return Response.json({ result: 1 });
+  }
   if (url === "https://challenges.cloudflare.com/turnstile/v0/siteverify") {
     const token = options.body.get("response");
     const success = token.startsWith("synthetic-") && !used.has(token);

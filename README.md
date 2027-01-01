@@ -1,6 +1,6 @@
 # Holo Market — Milestone 6 seller submissions
 
-The seller portal supports CSV and manual card lists. Delivery defaults to disabled. See [Milestone 6 review](docs/MILESTONE_6_REVIEW.md) for the configuration, gateway requirements, privacy review and synthetic delivery tests.
+The seller portal supports CSV and manual card lists. Delivery defaults to disabled. See [Milestone 6 review](docs/MILESTONE_6_REVIEW.md) for distributed rate limits, free-tier restrictions, billing blockers and synthetic delivery tests.
 
 ## Milestone 5 catalog integration
 
