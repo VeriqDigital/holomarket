@@ -12,7 +12,8 @@ import {
 import { ProductCard } from "@/components/catalog/product-card";
 import { Arrow } from "@/components/ui/arrow";
 import { SectionHeading } from "@/components/ui/section-heading";
-import type { LiveProduct } from '@/lib/shopify/types';
+import type { LiveProduct, ShopifyImage } from '@/lib/shopify/types';
+import type { HomepageContent } from '@/lib/shopify/homepage';
 import { LiveProductCard } from '@/components/catalog/live-product';
 
 const discovery = [
@@ -33,7 +34,11 @@ const discovery = [
   },
 ] as const;
 
-export function CatalogPreview({ liveProducts, unavailable = false }: { liveProducts?: LiveProduct[]; unavailable?: boolean }) {
+export function CatalogPreview({ liveProducts, unavailable = false, categoryImages }: {
+  liveProducts?: LiveProduct[];
+  unavailable?: boolean;
+  categoryImages?: HomepageContent["categoryImages"];
+}) {
   const live = liveProducts !== undefined;
   const [filter, setFilter] = useState<CatalogFilter>("all");
   const visible = listProducts()
@@ -60,13 +65,7 @@ export function CatalogPreview({ liveProducts, unavailable = false }: { liveProd
                 key={item.category}
                 aria-label={`Browse ${live ? '' : 'sample '}${categoryLabels[item.category].toLowerCase()}`}
               >
-                <Image
-                  src={item.image}
-                  alt=""
-                  width={480}
-                  height={560}
-                  sizes="(max-width: 767px) 110px, 130px"
-                />
+                <CategoryImage photo={categoryImages?.[item.category]} fallback={item.image} />
                 <span className="category-copy">
                   <span className="category-title">
                     {categoryLabels[item.category]}
@@ -132,5 +131,21 @@ export function CatalogPreview({ liveProducts, unavailable = false }: { liveProd
         </div>
       </section>
     </>
+  );
+}
+
+function CategoryImage({ photo, fallback }: { photo?: ShopifyImage; fallback: string }) {
+  const [failed, setFailed] = useState<string>();
+  const image = photo && failed !== photo.url ? photo : null;
+  return (
+    <Image
+      className={image ? "category-photo" : undefined}
+      src={image?.url ?? fallback}
+      alt=""
+      width={image?.width ?? 480}
+      height={image?.height ?? 560}
+      sizes="(max-width: 767px) 110px, 130px"
+      onError={() => setFailed(photo?.url)}
+    />
   );
 }

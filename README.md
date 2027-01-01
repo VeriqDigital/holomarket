@@ -1,4 +1,8 @@
-# Holo Market — Milestone 6 seller submissions
+# Holo Market — Milestone 7 homepage content
+
+Shopify mode reads a single homepage metaobject for hero copy, the CTA and four images. The FEATURED grid still uses `frontpage`. See [Milestone 7 review](docs/MILESTONE_7_REVIEW.md) for manual setup, fallbacks, caching and synthetic verification.
+
+## Milestone 6 seller submissions
 
 The seller portal supports CSV and manual card lists. Delivery defaults to disabled. See [Milestone 6 review](docs/MILESTONE_6_REVIEW.md) for distributed rate limits, free-tier restrictions, billing blockers and synthetic delivery tests.
 

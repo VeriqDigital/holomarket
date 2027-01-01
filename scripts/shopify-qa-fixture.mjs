@@ -2,7 +2,8 @@
 // The application has no test endpoint, environment bypass or alternate transport.
 // Every Shopify request is intercepted, including unrecognized operations.
 import { randomUUID } from 'node:crypto';
-if (process.env.QA_SHOPIFY_FIXTURES !== '1' || process.env.SHOPIFY_STOREFRONT_PRIVATE_TOKEN !== 'synthetic-qa-token' || process.env.SHOPIFY_CHECKOUT_ENABLED !== 'false')
+const fixtureToken = process.env.QA_HOMEPAGE_CONTENT === 'featured-error' ? 'synthetic-qa-token-featured-error' : 'synthetic-qa-token';
+if (process.env.QA_SHOPIFY_FIXTURES !== '1' || process.env.SHOPIFY_STOREFRONT_PRIVATE_TOKEN !== fixtureToken || process.env.SHOPIFY_CHECKOUT_ENABLED !== 'false')
     throw new Error('Shopify fixture preload requires isolated synthetic configuration.');
 
 const pageInfo = { hasNextPage: false, endCursor: null };
@@ -31,7 +32,35 @@ const products = [
     product('qa-read-error', 'Synthetic retrieval failure', [variant(112, 4)]),
 ];
 products.find(p => p.handle === 'qa-no-image').featuredImage = null;
-const heroProduct = { ...products.find(p => p.handle === 'qa-default'), productType: 'Sealed Products', featuredImage: { ...image, url: 'https://cdn.shopify.com/s/files/synthetic-hero.png', width: 1200, height: 800 } };
+const featuredSealed = { ...products.find(p => p.handle === 'qa-default'), productType: 'Sealed Products', featuredImage: { ...image, url: 'https://cdn.shopify.com/s/files/synthetic-featured.png', width: 1200, height: 800 } };
+const homeScenario = process.env.QA_HOMEPAGE_CONTENT || 'complete';
+const field = value => ({ type: 'single_line_text_field', value });
+const photo = (name, altText) => ({
+    type: 'file_reference',
+    reference: { __typename: 'MediaImage', image: { ...image, url: 'https://cdn.shopify.com/s/files/synthetic-home-' + name + '.png', altText } },
+});
+const home = {
+    type: 'homepage_content', handle: 'homepage',
+    eyebrow: field('Collector spotlight'),
+    headline: field('Find your next favorite.'),
+    description: { type: 'multi_line_text_field', value: 'Explore singles from across the catalog.\nChoose a card for your collection.' },
+    ctaLabel: field('Browse singles'), ctaDestination: field('/collections/singles'),
+    heroImage: photo('hero', 'Synthetic collection display'),
+    singlesImage: photo('singles', 'Synthetic single'),
+    slabsImage: photo('slabs', 'Synthetic slab'),
+    sealedImage: photo('sealed', 'Synthetic pack'),
+};
+function homepageFixture() {
+    if (homeScenario === 'missing') return null;
+    if (homeScenario === 'partial') return { type: home.type, handle: home.handle, headline: home.headline, singlesImage: home.singlesImage, ctaLabel: home.ctaLabel };
+    if (homeScenario === 'malformed') return {
+        ...home, headline: field('<img src=x onerror=alert(1)>'), eyebrow: field('  '),
+        description: field('Wrong type'), ctaDestination: field('javascript:alert(1)'),
+        heroImage: photo('hero', null), singlesImage: { type: 'file_reference', reference: { __typename: 'GenericFile' } },
+        slabsImage: null, sealedImage: { type: 'file_reference', reference: { __typename: 'MediaImage', image: { url: 'https://example.test/a.jpg' } } },
+    };
+    return home;
+}
 // Catalog mutation fixtures are isolated in this preload, never merchant data.
 for (let i = 0; i < 55; i++) {
     const item = product(`qa-catalog-${i}`, `Synthetic catalog ${String(i).padStart(3, '0')}${i === 52 ? ' with a very long descriptive collectible title that remains completely readable on small screens' : ''}`, [variant(200 + i, i === 54 ? 0 : 2, { availableForSale: i !== 54, price: money(i + 1) })]);
@@ -43,12 +72,20 @@ const failedRetrievals = new Set();
 const originalFetch = globalThis.fetch;
 globalThis.fetch = async (input, init) => {
     const url = new URL(typeof input === 'string' || input instanceof URL ? input : input.url);
+    // A prefetched image must never leave the synthetic test environment.
+    if (url.hostname === 'cdn.shopify.com') return new Response(null, { status: 404 });
     if (!url.hostname.endsWith('.myshopify.com')) return originalFetch(input, init);
     if (url.href !== 'https://ja9gnx-wq.myshopify.com/api/2026-10/graphql.json') throw new Error('Unexpected synthetic Shopify URL');
+    if (new Headers(init.headers).get('Shopify-Storefront-Private-Token') !== fixtureToken) throw new Error('Expected synthetic token');
     const { query, variables = {} } = JSON.parse(init.body);
     const connection = nodes => ({ nodes, pageInfo });
     let data;
-    if (query.startsWith('query Product(')) data = { product: products.find(p => p.handle === variables.handle) ?? null };
+    if (query.startsWith('query HomepageContent(')) {
+        if (variables.handle?.type !== home.type || variables.handle?.handle !== home.handle) throw new Error('Unexpected homepage handle');
+        if (homeScenario === 'error') return Response.json({ errors: [{ message: 'Synthetic homepage access error' }] });
+        data = { metaobject: homepageFixture() };
+    }
+    else if (query.startsWith('query Product(')) data = { product: products.find(p => p.handle === variables.handle) ?? null };
     else if (query.startsWith('query CatalogIndex(')) {
         const offset = Number(variables.after || 0);
         data = { products: { nodes: products.slice(offset, offset + 30), pageInfo: { hasNextPage: offset + 30 < products.length, endCursor: String(offset + 30) } } };
@@ -61,7 +98,10 @@ globalThis.fetch = async (input, init) => {
         const matching = products.filter(p => (!set || p.metafields.some(f => f.key === 'set_name' && f.value === set)) && words.every(w => p.title.toLowerCase().includes(w)));
         data = { search: { ...connection(matching.map(({ id }) => ({ id }))), totalCount: matching.length } };
     }
-    else if (query.startsWith('query Collection(')) data = { collection: { products: connection(variables.handle === 'frontpage' ? [products[0], heroProduct] : []) } };
+    else if (query.startsWith('query Collection(')) {
+        if (homeScenario === 'featured-error') return Response.json({ errors: [{ message: 'Synthetic collection failure' }] });
+        data = { collection: { products: connection(variables.handle === 'frontpage' ? [products[0], featuredSealed] : []) } };
+    }
     else if (query.startsWith('query Cart(')) {
         const cart = carts.get(variables.id) ?? null;
         if (cart?.lines.nodes.some(line => line.merchandise.product.handle === 'qa-read-error') && !failedRetrievals.has(cart.id)) {

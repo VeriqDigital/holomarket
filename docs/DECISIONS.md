@@ -1,5 +1,9 @@
 # Project Decisions Log — Holo Market
 
+## Milestone 7 — Homepage content
+
+The user authorized a read-only Storefront API lookup for `homepage_content` with handle `homepage`. This supersedes the first-sealed-product hero selection. Use Option C's existing contained photo layout, local illustration fallbacks, fixed category navigation and a validated internal CTA. Keep `frontpage` for featured merchandise. See [Milestone 7 review](MILESTONE_7_REVIEW.md) for the manual Shopify setup and activation limits.
+
 ## Milestone 6 — Seller intake
 
 The user authorized email-based manual review of CSV and individual card submissions. Preserve Option C and local-only preview when unavailable. Use the existing Vercel project, a verified Resend sender, standalone Turnstile, provider idempotency and a conditional Upstash Redis Free limiter. The 3 MiB CSV ceiling fits the default Vercel request limit. Photo fields were removed to minimize data collection. Zero additional recurring costs and no automatic usage billing are required. Delivery remains disabled pending confirmation of hard spending limits and commercial eligibility. Public activation, DNS, live delivery and privacy policy changes require separate approval. See [Milestone 6 review](MILESTONE_6_REVIEW.md).

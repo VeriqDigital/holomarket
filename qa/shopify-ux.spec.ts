@@ -6,7 +6,7 @@ test.skip(process.env.QA_SHOPIFY_FIXTURES !== '1', 'Isolated synthetic Shopify s
 const title = 'Synthetic single with a longer collectible product name';
 test.beforeEach(async ({ page }) => {
     // Original local illustration stands in for the synthetic CDN URL only.
-    await page.route('**/_next/image?*', route => new URL(route.request().url()).searchParams.get('url')?.includes('/synthetic-qa.png')
+    await page.route('**/_next/image?*', route => new URL(route.request().url()).searchParams.get('url')?.includes('/synthetic-')
         ? route.fulfill({ contentType: 'image/svg+xml', body: readFileSync('public/catalog/orbit-single.svg') }) : route.continue());
 });
 async function add(page: Page, handle: string, quantity = 1) {

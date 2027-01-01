@@ -21,6 +21,11 @@ const sellers = process.env.QA_SELLER_FIXTURES === '1';
 if (sellers && (fixtures || process.env.QA_SHOPIFY_MODE === '1')) throw new Error('Run seller QA separately.');
 if (fixtures && process.env.QA_SHOPIFY_MODE === '1') throw new Error('Fixture QA and read-only live QA must run separately.');
 const serverEnv = fixtures ? { ...process.env, STOREFRONT_DATA_MODE: 'shopify', SHOPIFY_CHECKOUT_ENABLED: 'false', SHOPIFY_STORE_DOMAIN: 'ja9gnx-wq.myshopify.com', SHOPIFY_STOREFRONT_API_VERSION: '2026-10', SHOPIFY_STOREFRONT_PRIVATE_TOKEN: 'synthetic-qa-token' } : process.env;
+// The fetch cache includes request headers. Isolate the failing collection
+// fixture from prior successful reads without touching the local Next cache.
+if (fixtures && process.env.QA_HOMEPAGE_CONTENT === 'featured-error') {
+  serverEnv.SHOPIFY_STOREFRONT_PRIVATE_TOKEN = 'synthetic-qa-token-featured-error';
+}
 // Always override inherited seller settings, including values in local Next env files.
 serverEnv.SELLER_ENABLED = 'false';
 if (sellers) Object.assign(serverEnv, {

@@ -1,5 +1,9 @@
 # Approved Client Content — Holo Market
 
+## Milestone 7 homepage
+
+The merchant can edit the hero eyebrow, headline, supporting description, CTA pair and four images in Shopify. Use approved photography and descriptive hero image alt text. The tile names and destinations remain Sealed, Singles and Slabs. The mock storefront uses its existing samples. See [Milestone 7 review](MILESTONE_7_REVIEW.md) for the exact field keys and fallback rules.
+
 ## Milestone 6 seller requirements
 
 The merchant reviews collections and individual cards and contacts sellers about possible cash or store credit offers. Offers vary. Submission guarantees no offer, purchase or valuation. Wait for confirmation before sending cards. Accounts and photos are unnecessary. Collect a name, email or phone, optional preferences and notes. The approved internal recipient is `holomarketusa@gmail.com`. Public display of this address remains pending. See [Milestone 6 review](MILESTONE_6_REVIEW.md) for activation and privacy decisions.

@@ -3,7 +3,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { readFileSync } from 'node:fs';
 test.skip(process.env.QA_SHOPIFY_FIXTURES !== '1', 'Isolated synthetic catalog only.');
 test.beforeEach(async ({ page }) => {
-    await page.route('**/_next/image?*', route => route.request().url().includes('synthetic-qa')
+    await page.route('**/_next/image?*', route => route.request().url().includes('synthetic-')
         ? route.fulfill({ contentType: 'image/svg+xml', body: readFileSync('public/catalog/orbit-single.svg') }) : route.continue());
 });
 for (const width of [320, 375, 768, 1024, 1440, 1920]) {
