@@ -5,7 +5,7 @@ import { assertLiveHeroFits } from './hero-assertions';
 
 test.skip(process.env.QA_SHOPIFY_FIXTURES !== '1', 'Synthetic Shopify fixtures only.');
 test.beforeEach(async ({ page }) => {
-    await page.route('**/_next/image?*', route => route.request().url().includes('synthetic-qa')
+    await page.route('**/_next/image?*', route => route.request().url().includes('synthetic-')
         ? route.fulfill({ contentType: 'image/svg+xml', body: readFileSync('public/catalog/orbit-single.svg') }) : route.continue());
 });
 
@@ -103,11 +103,11 @@ for (const width of [320, 375, 768, 1024, 1440, 1920]) {
     for (const [shape, w, h] of [['landscape', 1200, 800], ['portrait', 600, 1200]] as const) {
         test(`complete ${shape} hero photography at ${width}px`, async ({ page }) => {
             await page.setViewportSize({ width, height: 960 });
-            await page.route('**/_next/image?*', route => route.request().url().includes('synthetic-hero')
+            await page.route('**/_next/image?*', route => route.request().url().includes('synthetic-home-hero')
                 ? route.fulfill({ contentType: 'image/svg+xml', body: `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><rect x="5" y="5" width="${w - 10}" height="${h - 10}" fill="#f3f7f1" stroke="#309173" stroke-width="10"/><text x="50%" y="50%" text-anchor="middle" font-size="40" fill="#101813">Synthetic ${shape} product</text></svg>` }) : route.fallback());
             await page.goto('/');
             await assertLiveHeroFits(page);
-            await expect(page.locator('.hero-art figcaption')).toHaveText('Synthetic sealed pack');
+            await expect(page.locator('.hero-art figcaption')).toHaveText('Synthetic collection display');
             await expect(page.locator('#catalog .product-card')).toHaveCount(2);
             await expect(page.locator('#catalog .product-card').first()).toContainText('Synthetic single');
             await page.locator('.hero').screenshot({ path: `qa/artifacts/pr8-hero-${shape}-${width}.png` });

@@ -1,5 +1,9 @@
 # Project Brief — Holo Market
 
+## Current alignment — Milestone 7
+
+The existing Shopify storefront reads optional homepage content from one merchant-managed metaobject. The hero and category images are independent of the FEATURED collection. The collection remains the sole source for featured products. Manual setup and live validation are pending. See [Milestone 7 review](MILESTONE_7_REVIEW.md). Checkout and seller delivery stay disabled.
+
 ## Current alignment — Milestone 6
 
 Seller intake is implemented for review on `feature/seller-submissions` against main. The local preview remains the default. The gated Node endpoint accepts a collection CSV or a manual list for human review. Hosting, abuse controls, verified sender, privacy terms and activation await approval. See [Milestone 6 review](MILESTONE_6_REVIEW.md). This supersedes earlier seller prototype decisions.
