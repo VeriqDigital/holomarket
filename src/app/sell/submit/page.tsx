@@ -1,13 +1,14 @@
 import type { Metadata } from "next";
+import { sellerSiteKey } from "@/lib/seller/server";
 import Link from "next/link";
 import { CollectionWorkflow } from "@/components/seller/collection-workflow";
 
 export const metadata: Metadata = {
-  title: "Prepare a Seller Submission | Holo Market Preview",
-  description:
-    "Prepare and review a temporary demonstration of collection CSV selection. Use fictional contact details. Nothing is sent, uploaded or saved.",
+  title: "Collection CSV | Holo Market",
+  description: "Prepare a collection CSV for manual review by Holo Market.",
 };
 export default function Submit() {
+  const siteKey = sellerSiteKey();
   return (
     <div className="container storefront-page seller-submit-page">
       <nav className="breadcrumbs" aria-label="Breadcrumb">
@@ -15,15 +16,15 @@ export default function Submit() {
         <span aria-hidden="true">/</span>
         <Link href="/sell">Sell to Holo Market</Link>
         <span aria-hidden="true">/</span>
-        <span aria-current="page">Submission preview</span>
+        <span aria-current="page">{siteKey ? "Seller submission" : "Submission preview"}</span>
       </nav>
-      <p className="eyebrow">Seller portal · Frontend preview</p>
+      <p className="eyebrow">{siteKey ? "Seller portal" : "Seller portal · Frontend preview"}</p>
       <h1>Prepare your collection.</h1>
       <p className="page-intro">
-        Select a sample DeckTradr or Collectr CSV export and review your details locally.
+        Use a CSV from your inventory app or your own spreadsheet.
       </p>
-      <CollectionWorkflow />
-      <p className="seller-notice">Manual entry is a secondary prototype pending client confirmation. <Link className="text-link" href="/sell/manual">Explore manual card entry →</Link></p>
+      <CollectionWorkflow siteKey={siteKey} />
+      <noscript><p className="seller-notice">Enable JavaScript to use the seller portal.</p></noscript>
     </div>
   );
 }

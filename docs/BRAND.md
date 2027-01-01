@@ -110,6 +110,10 @@ Aim for WCAG 2.2 AA contrast/interaction targets; do not assert compliance witho
 - [ ] Responsive cropping, spacing, hierarchy and usable interactions
 - [ ] Client approval documented in DECISIONS
 
+## Milestone 6 seller interface
+
+Keep the Option C seller workspace, progress indicators and review summaries. Use a labeled CSV picker and raw or graded card lists. Photo controls have been retired. The earlier preview description below is historical.
+
 ## Milestone 3 seller interface
 
 The /sell landing page and /sell/submit workflow extend Option C without redesigning the storefront. Use shared forest/charcoal surfaces, mint buttons, provisional flyer-inspired headings and retail borders/spacing. Seller form styles are scoped under src/app/sell/seller.css. Raw and graded explanations, numbered progress, restrained summary panels and visible field errors prioritize mobile clarity. Do not imply that fields, condition examples or company options are approved acceptance policies. Existing original illustrations may explain card formats; selected local files are temporary previews, not new public product assets.

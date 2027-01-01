@@ -17,9 +17,23 @@ await new Promise((resolveReady, reject) => {
 });
 
 const fixtures = process.env.QA_SHOPIFY_FIXTURES === '1';
+const sellers = process.env.QA_SELLER_FIXTURES === '1';
+if (sellers && (fixtures || process.env.QA_SHOPIFY_MODE === '1')) throw new Error('Run seller QA separately.');
 if (fixtures && process.env.QA_SHOPIFY_MODE === '1') throw new Error('Fixture QA and read-only live QA must run separately.');
 const serverEnv = fixtures ? { ...process.env, STOREFRONT_DATA_MODE: 'shopify', SHOPIFY_CHECKOUT_ENABLED: 'false', SHOPIFY_STORE_DOMAIN: 'ja9gnx-wq.myshopify.com', SHOPIFY_STOREFRONT_API_VERSION: '2026-10', SHOPIFY_STOREFRONT_PRIVATE_TOKEN: 'synthetic-qa-token' } : process.env;
-const server = spawn(process.execPath, [...(fixtures ? ['--import', pathToFileURL(resolve('scripts/shopify-qa-fixture.mjs')).href] : []), resolve("node_modules/next/dist/bin/next"), "start", "--port", String(port)], { stdio: "inherit", env: serverEnv });
+// Always override inherited seller settings, including values in local Next env files.
+serverEnv.SELLER_ENABLED = 'false';
+if (sellers) Object.assign(serverEnv, {
+  STOREFRONT_DATA_MODE: 'mock', SHOPIFY_CHECKOUT_ENABLED: 'false', SELLER_ENABLED: 'true',
+  VERCEL: '1', VERCEL_ENV: 'production', SELLER_ZERO_COST_CONFIRMED: 'true',
+  SELLER_ORIGIN: 'https://seller.example.test', SELLER_FROM: 'sender@example.test',
+  SELLER_TO: 'merchant@example.test', RESEND_API_KEY: 're_synthetic_qa',
+  TURNSTILE_SITE_KEY: 'synthetic_site', TURNSTILE_SECRET_KEY: 'synthetic_secret',
+  UPSTASH_REDIS_REST_URL: 'https://synthetic-qa.upstash.io', UPSTASH_REDIS_REST_TOKEN: 'synthetic_redis_token',
+  SELLER_DIGEST_KEY: 'b'.repeat(64),
+});
+const preload = sellers ? 'scripts/seller-qa-fixture.mjs' : fixtures ? 'scripts/shopify-qa-fixture.mjs' : null;
+const server = spawn(process.execPath, [...(preload ? ['--import', pathToFileURL(resolve(preload)).href] : []), resolve("node_modules/next/dist/bin/next"), "start", "--port", String(port)], { stdio: "inherit", env: serverEnv });
 let runner;
 const stopChildren = () => { runner?.kill(); server.kill(); };
 process.once("SIGINT", stopChildren);

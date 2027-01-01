@@ -1,5 +1,9 @@
 # Project Decisions Log — Holo Market
 
+## Milestone 6 — Seller intake
+
+The user authorized email-based manual review of CSV and individual card submissions. Preserve Option C and local-only preview when unavailable. Use the existing Vercel project, a verified Resend sender, standalone Turnstile, provider idempotency and a conditional Upstash Redis Free limiter. The 3 MiB CSV ceiling fits the default Vercel request limit. Photo fields were removed to minimize data collection. Zero additional recurring costs and no automatic usage billing are required. Delivery remains disabled pending confirmation of hard spending limits and commercial eligibility. Public activation, DNS, live delivery and privacy policy changes require separate approval. See [Milestone 6 review](MILESTONE_6_REVIEW.md).
+
 ## PR #8 review — Sort labels, combobox selection and hero photography
 
 Source: user review request on the existing `feature/full-catalog-integration` branch. Keep Shopify sorting semantics and legacy URL values; explicitly label default browsing Catalog order and keyword results Relevance. Distinguish combobox drafts from selected catalog values, accept keyboard/Tab confirmation, cancel with Escape and clearly announce unmatched/discarded drafts. Contain live hero photos above an in-flow caption without cropping, rotation or image processing. Preserve Option C, actual FEATURED order and first-sealed-product hero selection; independent merchant-managed homepage content is deferred to a later milestone. No commerce, Shopify settings/data/publication/authentication, merge or deployment changes. Follow-up evidence is recorded in MILESTONE_5_REVIEW.md.

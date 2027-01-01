@@ -1,5 +1,9 @@
 # Approved Client Content — Holo Market
 
+## Milestone 6 seller requirements
+
+The merchant reviews collections and individual cards and contacts sellers about possible cash or store credit offers. Offers vary. Submission guarantees no offer, purchase or valuation. Wait for confirmation before sending cards. Accounts and photos are unnecessary. Collect a name, email or phone, optional preferences and notes. The approved internal recipient is `holomarketusa@gmail.com`. Public display of this address remains pending. See [Milestone 6 review](MILESTONE_6_REVIEW.md) for activation and privacy decisions.
+
 ## Milestone 5 catalog observation — December 29, 2026
 
 Read-only Storefront discovery now exposes 766 products: 633 singles, 133 sealed, 42 multivariant products and 14 actual `frontpage` featured products. These are dated observations, not permanent marketing claims. Public game references return Pokémon and Pokémon Japan; all 172 set choices and condition choices come from actual mapped data, with condition limited to purchasable variants. No published slabs or verified grade mapping were found. Existing merchant product media is used; two absent images retain placeholders. See MILESTONE_5_REVIEW.md. This supersedes the earlier two-product/empty-featured observation below; no business facts or buying policies changed.

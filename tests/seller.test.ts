@@ -1,16 +1,16 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { cardQuantity, editCardDraft, newCardDraft, removeCard, saveCard, sellerLimits, type CardDraft, type SellerContact, type SubmissionCard } from "../src/lib/seller/model.ts";
-import { prepareCard, submissionReadiness, validateCard, validateContact, validateImage } from "../src/lib/seller/validation.ts";
+import { prepareCard, submissionReadiness, validateCard, validateContact } from "../src/lib/seller/validation.ts";
 
 const raw = (): CardDraft => ({ ...newCardDraft("raw", "raw-demo"), type: "raw", name: " Sample Fern ", setName: "Sample Forest", cardNumber: "001/100", language: "English", condition: "Not sure", finish: "", quantity: "2" });
 const graded = (): CardDraft => ({ ...newCardDraft("graded", "slab-demo"), type: "graded", name: "Sample Grove", setName: "Sample Forest", cardNumber: "002/100", language: "Japanese", company: "PSA", otherCompany: "", grade: "9.5", certification: "DEMO-label / A-12" });
-const contact: SellerContact = { firstName: "Demo", lastName: "Seller", email: "demo@example.com", phone: "", notes: "" };
+const contact: SellerContact = { firstName: "Demo", lastName: "Seller", email: "demo@example.com", phone: "", preferred: "", notes: "" };
 const ready = (draft: CardDraft) => { const item = prepareCard(draft); assert.ok(item); return item; };
 
-test("raw card requires shared fields, condition and quantity with useful errors", () => {
+test("raw cards need a name and default to unknown condition and one copy", () => {
   const empty = validateCard(newCardDraft("raw", "empty"));
-  assert.deepEqual(Object.keys(empty).sort(), ["cardNumber", "condition", "name", "setName"]);
+  assert.deepEqual(Object.keys(empty).sort(), ["name"]);
   assert.deepEqual(validateCard(raw()), {});
   assert.equal(ready(raw()).name, "Sample Fern");
   assert.equal(cardQuantity(ready(raw())), 2);
@@ -20,7 +20,7 @@ test("graded cards validate label fields, flexible certification formats and Oth
   assert.deepEqual(validateCard(graded()), {});
   for (const certification of ["00000123", "ABC-123/XY", "Demo label with spaces"]) assert.equal(validateCard({ ...graded(), type: "graded", company: "BGS", otherCompany: "", grade: "Authentic", certification }).certification, undefined);
   const draft = { ...graded(), type: "graded" as const, company: "Other", otherCompany: "", grade: "", certification: "" };
-  assert.deepEqual(Object.keys(validateCard(draft)).sort(), ["certification", "grade", "otherCompany"]);
+  assert.deepEqual(Object.keys(validateCard(draft)).sort(), ["grade", "otherCompany"]);
   assert.deepEqual(validateCard({ ...draft, otherCompany: "Demo company", grade: "Pristine 10", certification: "DEMO/123" }), {});
   assert.equal(cardQuantity(ready(graded())), 1);
 });
@@ -32,7 +32,7 @@ test("required whitespace is rejected and optional card attributes may be omitte
   assert.ok(validateCard({ ...raw(), notes: "x".repeat(sellerLimits.notes + 1) }).notes);
   assert.ok(validateCard({ ...raw(), name: "x".repeat(sellerLimits.text + 1) }).name);
 });
-test("raw quantities accept whole preview quantities and reject empty, fractional or excessive values", () => {
+test("raw quantities accept whole quantities and reject empty, fractional or excessive values", () => {
   for (const quantity of ["", "0", "-1", "1.5", "1e2", "Infinity", "NaN", "1000", "9007199254740992"]) assert.ok(validateCard({ ...raw(), type: "raw", condition: "Near mint", finish: "", quantity }).quantity, quantity);
   for (const quantity of ["1", "2", "999"]) assert.equal(validateCard({ ...raw(), type: "raw", condition: "Near mint", finish: "", quantity }).quantity, undefined);
 });
@@ -50,25 +50,21 @@ test("multiple entries preserve stable IDs through edit, save and removal withou
   assert.deepEqual(removeCard(cards, first.id), [second]); assert.equal(cards.length, 2);
   assert.deepEqual(removeCard(cards, "unknown"), cards);
 });
-test("images support JPEG/PNG/WebP, exact configurable size limit and optional empty slots", () => {
-  for (const type of ["image/jpeg", "image/png", "image/webp"]) assert.equal(validateImage({ type, size: sellerLimits.imageBytes }), undefined);
-  for (const type of ["image/svg+xml", "image/gif", "text/plain", ""]) assert.match(validateImage({ type, size: 100 })!, /JPEG, PNG or WebP/);
-  assert.match(validateImage({ type: "image/jpeg", size: sellerLimits.imageBytes + 1 })!, /10 MB/);
-  assert.match(validateImage({ type: "image/png", size: 0 })!, /empty/);
-  assert.equal(validateImage({ type: "image/png", size: 20 }, 20), undefined);
-  assert.ok(validateImage({ type: "image/png", size: 21 }, 20));
-  assert.deepEqual(validateCard(raw()), {});
-  assert.ok(validateCard({ ...raw(), photos: { front: new File(["demo"], "bad.gif", { type: "image/gif" }), back: null } }).front);
-});
-test("contact requires names and a usable email; optional phone stays format-flexible", () => {
+test("email or phone is required and preferred contact must be available", () => {
   assert.deepEqual(validateContact(contact), {});
-  assert.deepEqual(Object.keys(validateContact({ firstName: " ", lastName: "", email: "", phone: "", notes: "" })).sort(), ["email", "firstName", "lastName"]);
-  for (const email of ["demo", "a@", "@example.com", "demo @example.com"]) assert.ok(validateContact({ ...contact, email }).email);
-  assert.deepEqual(validateContact({ ...contact, phone: "+1 (555) 010-0000 ext. demo", notes: "A fictional collection." }), {});
-  assert.ok(validateContact({ ...contact, phone: "x".repeat(61) }).phone);
+  const phone = { ...contact, phone: "+1 (555) 010-0000", email: "" };
+  assert.deepEqual(validateContact(phone), {});
+  assert.ok(validateContact({ ...phone, preferred: "Email" }).preferred);
+  assert.ok(validateContact({ ...contact, email: "" }).email);
+  for (const email of ["demo", "a@", "@example.com", "demo @example.com", "a@example.com\r\nBcc: bad@example.com", "a@example.com,b@example.com"]) {
+    assert.ok(validateContact({ ...contact, email }).email);
+  }
+  for (const number of ["123", "1234567890123456", "1234567<script>", "1234567\n"]) {
+    assert.ok(validateContact({ ...contact, phone: number }).phone);
+  }
   assert.ok(validateContact({ ...contact, notes: "x".repeat(1501) }).notes);
 });
-test("final readiness requires valid cards, unique stable IDs, contact and preview count limit", () => {
+test("final readiness requires valid cards, unique stable IDs, contact and entry count limit", () => {
   const cards = [ready(raw()), ready(graded())];
   assert.equal(submissionReadiness(cards, contact).ready, true);
   assert.equal(submissionReadiness([], contact).ready, false);

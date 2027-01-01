@@ -1,5 +1,9 @@
 # Project Brief — Holo Market
 
+## Current alignment — Milestone 6
+
+Seller intake is implemented for review on `feature/seller-submissions` against main. The local preview remains the default. The gated Node endpoint accepts a collection CSV or a manual list for human review. Hosting, abuse controls, verified sender, privacy terms and activation await approval. See [Milestone 6 review](MILESTONE_6_REVIEW.md). This supersedes earlier seller prototype decisions.
+
 ## Current alignment — Milestone 5 (December 29, 2026)
 
 Full-catalog filtering/refinement is implemented for review on `feature/full-catalog-integration`, targeting main. Read-only discovery verified 766 published products (633 singles, 133 sealed), 42 multivariant products, 172 set values and 14 actual `frontpage` FEATURED products. Native keyword/set matching combines with a bounded 60-second server cache for complete same-variant filtering, counts, sorting and previous/next navigation. Searchable choices, active-filter removal and aligned retail cards preserve Option C. No graded records/grade mapping are verified. See [MILESTONE_5_REVIEW.md](MILESTONE_5_REVIEW.md) for evidence, freshness, limits and tests. This supersedes historical two-product/empty-FEATURED and current-page-filter limitations below.
